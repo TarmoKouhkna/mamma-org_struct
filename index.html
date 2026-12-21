@@ -22,6 +22,7 @@
     --card: #FFFFFF;
     --border: #ECEAF0;
     --border-hover: #D8D5DE;
+    --line: #BDB9C6;
     --radius: 14px;
     --radius-sm: 10px;
     --shadow-sm: 0 1px 2px rgba(20,18,24,0.04);
@@ -115,7 +116,7 @@
   /* ── TOP HIERARCHY ── */
   .top-cards {
     display: flex; flex-direction: column; align-items: center;
-    margin-bottom: 28px; gap: 0;
+    margin-bottom: 16px; gap: 0;
   }
   .top-card {
     padding: 14px 32px;
@@ -131,9 +132,44 @@
   .top-card.ceo .tc-role { font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
   .top-card.ceo .tc-name { font-weight: 500; font-size: 14px; margin-top: 2px; }
 
-  .vline { width: 1.5px; height: 20px; background: var(--border); }
+  /* Tüvi: tegevjuhilt alla osakondade siinini; arendusjuht ripub selle küljes staabirollina. */
+  .trunk {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    width: 100%; padding: 12px 0;
+  }
+  .trunk-line { grid-column: 2; align-self: stretch; width: 1.5px; margin: -12px 0; background: var(--line); }
+  .staff { grid-column: 3; display: flex; align-items: center; min-width: 0; }
+  .staff-branch { flex: 0 0 28px; border-top: 1.5px dashed var(--line); }
+  .top-card.staff-card {
+    display: flex; gap: 10px; align-items: flex-start; text-align: left;
+    padding: 12px 16px; max-width: 300px; min-width: 0;
+    background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .staff-card .tc-dot { width: 10px; height: 10px; border-radius: 4px; flex-shrink: 0; margin-top: 6px; background: #F97316; }
+  .staff-card .tc-role { font-weight: 700; font-size: 16px; letter-spacing: -0.15px; }
+  .staff-card .tc-name { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+  .staff-card .tc-note { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  .top-card.staff-card.match { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow), var(--shadow-md); }
 
-  .arr-label { font-size: 13px; color: var(--ink-4); font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 4px; }
+  /* Siin: horisontaalne joon üle kogu ruudustiku, silt joone peal. */
+  .rail {
+    position: relative; width: 100%; height: 20px;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .rail::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1.5px solid var(--line);
+  }
+  .rail::after {
+    content: ''; position: absolute; left: calc(50% - 0.75px); top: 0; height: 50%;
+    width: 1.5px; background: var(--line);
+  }
+  .arr-label {
+    position: relative; z-index: 1; padding: 0 12px; background: var(--surface);
+    font-size: 13px; color: var(--ink-4); font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase;
+  }
 
   /* ── DEPARTMENTS ── */
   .grid {
@@ -175,8 +211,6 @@
     outline: 2px solid var(--red); outline-offset: -2px;
     border-radius: var(--radius);
   }
-  .dept.static .dh { cursor: default; }
-  .dept.static .dh:hover { background: none; }
   .dh-title, .dh-sub { display: block; }
 
   .dh-dot {
@@ -214,9 +248,33 @@
   .vol { border-radius: 4px; padding: 1px 3px; margin: 0 -3px; transition: background var(--transition); }
   .top-card.ceo.match { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--red), 0 6px 24px rgba(212,43,43,0.25); }
 
-  .r-i1 { padding-left: 24px; }
-  .r-i2 { padding-left: 46px; }
-  .r-i3 { padding-left: 68px; }
+  /* ── ALLUVUSPUU ──
+     Täpp on joondatud ameti reaga (y = 17px rea ülaservast), nii et ühendusjoon
+     kohtub alati ametinimetusega, olgu real nimi või mitte. */
+  .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree li { --pt: 1px; position: relative; padding: var(--pt) 0; }
+  .tree li:has(> ul) { --pt: 6px; }
+  .tree .r { position: relative; margin: 0; align-items: flex-start; }
+  .tree .r-pip { margin-top: 7px; }
+  .tree .r-title { line-height: 20px; }
+  .tree ul ul, .tree li > ul { margin-left: 11px; padding-left: 18px; }
+  /* küünarnukk: vertikaal ülevalt kuni ametireani, siis paremale täpini */
+  .tree li li::before {
+    content: ''; position: absolute; left: -18px; top: 0; width: 22px;
+    height: calc(var(--pt) + 17px);
+    border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    border-bottom-left-radius: 6px;
+  }
+  /* jätk järgmisele õele-vennale */
+  .tree li li:not(:last-child)::after {
+    content: ''; position: absolute; left: -18px; top: 0; bottom: 0;
+    border-left: 1px solid var(--line);
+  }
+  /* tüvi ülemuse täpist tema alluvateni */
+  .tree li:has(> ul) > .r::after {
+    content: ''; position: absolute; left: 11px; top: 23px; bottom: 0;
+    border-left: 1px solid var(--line);
+  }
 
   .r-pip {
     width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
@@ -279,6 +337,7 @@
     .header .subtitle { color: var(--ink-3); }
     .header::after { display: none; }
     body { background: white; }
+    .arr-label { background: white; }
     .main { padding: 12px; }
   }
 
@@ -288,6 +347,16 @@
     .header { padding: 20px 16px; }
     .search { max-width: 100%; }
     .print-fab { display: none; }
+    /* Kitsal ekraanil: kompaktsem staabikaart; "allub otse tegevjuhile" ütleb juba kriipsjoon,
+       ekraanilugeja loeb selle siiski ette. */
+    .staff-branch { flex-basis: 14px; }
+    .top-card.staff-card { padding: 10px 12px; gap: 8px; }
+    .staff-card .tc-role { font-size: 15px; }
+    .staff-card .tc-dot { margin-top: 5px; }
+    .tc-note-extra {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+    }
   }
 </style>
 </head>
@@ -317,22 +386,25 @@
       <div class="tc-role">Tegevjuht</div>
       <div class="tc-name">Aivo Varem</div>
     </div>
-    <div class="vline"></div>
-    <div class="arr-label">Osakondade juhid ja arendusjuht</div>
+    <div class="trunk">
+      <div class="trunk-line" aria-hidden="true"></div>
+      <div class="staff">
+        <div class="staff-branch" aria-hidden="true"></div>
+        <div class="top-card staff-card" data-s="liis anette pae arendusjuht lean koordinaator">
+          <span class="tc-dot" aria-hidden="true"></span>
+          <div>
+            <div class="tc-role">Arendusjuht</div>
+            <div class="tc-name">Liis Anette Pae</div>
+            <div class="tc-note">LEAN koordinaator<span class="tc-note-extra"> · allub otse tegevjuhile</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rail"><span class="arr-label">Osakondade juhid</span></div>
   </div>
 
   <div class="grid">
 
-    <!-- ARENDUSJUHT -->
-    <div class="dept c-dev static">
-      <div class="dh" data-s="liis anette pae arendusjuht lean koordinaator">
-        <div class="dh-dot"></div>
-        <div class="dh-text">
-          <div class="dh-title">Arendusjuht</div>
-          <div class="dh-sub">Liis Anette Pae · allub otse tegevjuhile · LEAN koordinaator</div>
-        </div>
-      </div>
-    </div>
 
     <!-- FINANTS -->
     <div class="dept c-fin">
@@ -345,11 +417,22 @@
         <svg class="dh-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8l4 4 4-4"/></svg>
       </button>
       <div class="db"><div class="dc"><div class="dc-divider"></div>
-        <div class="r" data-s="raid ruut finantsjuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Finantsjuht</div><div class="r-name">Raid Ruut</div></div></div>
-        <div class="r r-i1" data-s="karin jõggis pearaamatupidaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Pearaamatupidaja</div><div class="r-name">Karin Jõggis</div></div></div>
-        <div class="r r-i2" data-s="marge uueni raamatupidaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Raamatupidaja</div><div class="r-name">Marge Uueni</div></div></div>
-        <div class="r r-i1" data-s="merike taza ärikontroller nav tugi"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ärikontroller / NAV-tugi</div><div class="r-name">Merike Taza</div></div></div>
-        <div class="r r-i1 r-service" data-s="arne koemets it-spetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">IT-spetsialist <span class="r-note">(teenusena)</span></div><div class="r-name">Arne Koemets</div></div></div>
+        <ul class="tree">
+          <li><div class="r" data-s="raid ruut finantsjuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Finantsjuht</div><div class="r-name">Raid Ruut</div></div></div>
+            <ul>
+              <li><div class="r" data-s="karin jõggis pearaamatupidaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Pearaamatupidaja</div><div class="r-name">Karin Jõggis</div></div></div>
+                <ul>
+                  <li><div class="r" data-s="marge uueni raamatupidaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Raamatupidaja</div><div class="r-name">Marge Uueni</div></div></div>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="r" data-s="merike taza ärikontroller nav tugi"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ärikontroller / NAV-tugi</div><div class="r-name">Merike Taza</div></div></div>
+              </li>
+              <li><div class="r r-service" data-s="arne koemets it-spetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">IT-spetsialist <span class="r-note">(teenusena)</span></div><div class="r-name">Arne Koemets</div></div></div>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div></div>
     </div>
 
@@ -364,9 +447,16 @@
         <svg class="dh-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8l4 4 4-4"/></svg>
       </button>
       <div class="db"><div class="dc"><div class="dc-divider"></div>
-        <div class="r" data-s="anu oad kvaliteedijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kvaliteedijuht</div><div class="r-name">Anu Oad</div></div></div>
-        <div class="r r-i1" data-s="pille tulp kvaliteedispetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kvaliteedispetsialist</div><div class="r-name">Pille Tulp</div></div></div>
-        <div class="r r-i1" data-s="arolyn roog kvaliteedispetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kvaliteedispetsialist</div><div class="r-name">Arolyn Roog</div></div></div>
+        <ul class="tree">
+          <li><div class="r" data-s="anu oad kvaliteedijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kvaliteedijuht</div><div class="r-name">Anu Oad</div></div></div>
+            <ul>
+              <li><div class="r" data-s="pille tulp kvaliteedispetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kvaliteedispetsialist</div><div class="r-name">Pille Tulp</div></div></div>
+              </li>
+              <li><div class="r" data-s="arolyn roog kvaliteedispetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kvaliteedispetsialist</div><div class="r-name">Arolyn Roog</div></div></div>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div></div>
     </div>
 
@@ -381,23 +471,50 @@
         <svg class="dh-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8l4 4 4-4"/></svg>
       </button>
       <div class="db"><div class="dc"><div class="dc-divider"></div>
-        <div class="r" data-s="marika maidla müügijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Müügijuht</div><div class="r-name">Marika Maidla</div></div></div>
-        <div class="r r-i1" data-s="jane sibul suurkliendi müügijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Suurkliendi müügijuht</div><div class="r-name">Jane Sibul</div></div></div>
-        <div class="r r-i1" data-s="herdis keldrema suurkliendi müügijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Suurkliendi müügijuht</div><div class="r-name">Herdis Keldrema</div></div></div>
-        <div class="r r-i2" data-s="merle vilbas müügiassistent"><div class="r-pip"></div><div class="r-body"><div class="r-title">Müügiassistent</div><div class="r-name">Merle Vilbas</div></div></div>
-        <div class="r r-i2" data-s="merike muldmaa müügiassistent"><div class="r-pip"></div><div class="r-body"><div class="r-title">Müügiassistent</div><div class="r-name">Merike Muldmaa</div></div></div>
-        <div class="r r-i2" data-s="merly raude müügiassistent"><div class="r-pip"></div><div class="r-body"><div class="r-title">Müügiassistent</div><div class="r-name">Merly Raude</div></div></div>
-        <div class="r r-i1" data-s="annika kõiv ekspordi müügijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ekspordi müügijuht</div><div class="r-name">Annika Kõiv</div></div></div>
-        <div class="r r-i1" data-s="anne kasemets tootmisplaneerija planeerija"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmisplaneerija</div><div class="r-name">Anne Kasemets</div></div></div>
-        <div class="r r-i1" data-s="heidi tamm ostujuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ostujuht</div><div class="r-name">Heidi Tamm</div></div></div>
-        <div class="r r-i2" data-s="käthe tammik ostuspetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ostuspetsialist</div><div class="r-name">Käthe Tammik</div></div></div>
-        <div class="r r-i1" data-s="margo asten ladude juht laojuhataja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ladude juht</div><div class="r-name">Margo Asten</div></div></div>
-        <div class="r r-i2" data-s="priit viher vtl laohoidja valmistoodangu ladu"><div class="r-pip"></div><div class="r-body"><div class="r-title">VTL laohoidja</div><div class="r-name">Priit Viher</div></div></div>
-        <div class="r r-i3" data-s="matis kilomets vanemkomplekteerija"><div class="r-pip"></div><div class="r-body"><div class="r-title">Vanemkomplekteerija</div><div class="r-name">Matis Kilomets</div></div></div>
-        <div class="r r-i2" data-s="rauno kaljend tal laohoidja tooraineladu"><div class="r-pip"></div><div class="r-body"><div class="r-title">TAL laohoidja</div><div class="r-name">Rauno Kaljend</div></div></div>
-        <div class="r r-i2" data-s="urmas koppel toorainelao vahetuse vanem"><div class="r-pip"></div><div class="r-body"><div class="r-title">Toorainelao vahetuse vanem</div><div class="r-name">Urmas Koppel</div></div></div>
-        <div class="r r-i3" data-s="komplekteerija transporditöötaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Komplekteerija / transporditöötaja <span class="r-count">(8)</span></div></div></div>
-        <div class="r r-i3" data-s="laotööline kastipesu"><div class="r-pip"></div><div class="r-body"><div class="r-title">Laotööline <span class="r-note">(kastipesu ja abitööd)</span></div></div></div>
+        <ul class="tree">
+          <li><div class="r" data-s="marika maidla müügijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Müügijuht</div><div class="r-name">Marika Maidla</div></div></div>
+            <ul>
+              <li><div class="r" data-s="jane sibul suurkliendi müügijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Suurkliendi müügijuht</div><div class="r-name">Jane Sibul</div></div></div>
+              </li>
+              <li><div class="r" data-s="herdis keldrema suurkliendi müügijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Suurkliendi müügijuht</div><div class="r-name">Herdis Keldrema</div></div></div>
+              </li>
+              <li><div class="r" data-s="merle vilbas müügiassistent"><div class="r-pip"></div><div class="r-body"><div class="r-title">Müügiassistent</div><div class="r-name">Merle Vilbas</div></div></div>
+              </li>
+              <li><div class="r" data-s="merike muldmaa müügiassistent"><div class="r-pip"></div><div class="r-body"><div class="r-title">Müügiassistent</div><div class="r-name">Merike Muldmaa</div></div></div>
+              </li>
+              <li><div class="r" data-s="merly raude müügiassistent"><div class="r-pip"></div><div class="r-body"><div class="r-title">Müügiassistent</div><div class="r-name">Merly Raude</div></div></div>
+              </li>
+              <li><div class="r" data-s="annika kõiv ekspordi müügijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ekspordi müügijuht</div><div class="r-name">Annika Kõiv</div></div></div>
+              </li>
+              <li><div class="r" data-s="anne kasemets tootmisplaneerija planeerija"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmisplaneerija</div><div class="r-name">Anne Kasemets</div></div></div>
+              </li>
+              <li><div class="r" data-s="heidi tamm ostujuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ostujuht</div><div class="r-name">Heidi Tamm</div></div></div>
+                <ul>
+                  <li><div class="r" data-s="käthe tammik ostuspetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ostuspetsialist</div><div class="r-name">Käthe Tammik</div></div></div>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="r" data-s="margo asten ladude juht laojuhataja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Ladude juht</div><div class="r-name">Margo Asten</div></div></div>
+                <ul>
+                  <li><div class="r" data-s="priit viher vtl laohoidja valmistoodangu ladu"><div class="r-pip"></div><div class="r-body"><div class="r-title">VTL laohoidja</div><div class="r-name">Priit Viher</div></div></div>
+                    <ul>
+                      <li><div class="r" data-s="matis kilomets vanemkomplekteerija"><div class="r-pip"></div><div class="r-body"><div class="r-title">Vanemkomplekteerija</div><div class="r-name">Matis Kilomets</div></div></div>
+                      </li>
+                    </ul>
+                  </li>
+                  <li><div class="r" data-s="rauno kaljend tal laohoidja tooraineladu"><div class="r-pip"></div><div class="r-body"><div class="r-title">TAL laohoidja</div><div class="r-name">Rauno Kaljend</div></div></div>
+                  </li>
+                  <li><div class="r" data-s="urmas koppel toorainelao vahetuse vanem"><div class="r-pip"></div><div class="r-body"><div class="r-title">Toorainelao vahetuse vanem</div><div class="r-name">Urmas Koppel</div></div></div>
+                  </li>
+                  <li><div class="r" data-s="komplekteerija transporditöötaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Komplekteerija / transporditöötaja <span class="r-count">(8)</span></div></div></div>
+                  </li>
+                  <li><div class="r" data-s="laotööline kastipesu"><div class="r-pip"></div><div class="r-body"><div class="r-title">Laotööline <span class="r-note">(kastipesu ja abitööd)</span></div></div></div>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div></div>
     </div>
 
@@ -412,11 +529,22 @@
         <svg class="dh-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8l4 4 4-4"/></svg>
       </button>
       <div class="db"><div class="dc"><div class="dc-divider"></div>
-        <div class="r" data-s="personalijuht vakantne vaba ametikoht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Personalijuht</div><div class="r-name"><span class="r-note">(vakantne)</span></div></div></div>
-        <div class="r r-i1" data-s="tarmo kõuhkna töökeskkonnaspetsialist töökeskkonna spetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Töökeskkonnaspetsialist</div><div class="r-name">Tarmo Kõuhkna</div></div></div>
-        <div class="r r-i1" data-s="maiu ellermaa haldusspetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Haldusspetsialist</div><div class="r-name">Maiu Ellermaa</div></div></div>
-        <div class="r r-i2" data-s="kokk söökla"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kokk <span class="r-count">(2)</span></div></div></div>
-        <div class="r r-i2" data-s="puhastusteenindaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Puhastusteenindaja <span class="r-count">(3)</span></div></div></div>
+        <ul class="tree">
+          <li><div class="r" data-s="personalijuht vakantne vaba ametikoht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Personalijuht</div><div class="r-name"><span class="r-note">(vakantne)</span></div></div></div>
+            <ul>
+              <li><div class="r" data-s="tarmo kõuhkna töökeskkonnaspetsialist töökeskkonna spetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Töökeskkonnaspetsialist</div><div class="r-name">Tarmo Kõuhkna</div></div></div>
+              </li>
+              <li><div class="r" data-s="maiu ellermaa haldusspetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Haldusspetsialist</div><div class="r-name">Maiu Ellermaa</div></div></div>
+                <ul>
+                  <li><div class="r" data-s="kokk söökla"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kokk <span class="r-count">(2)</span></div></div></div>
+                  </li>
+                  <li><div class="r" data-s="puhastusteenindaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Puhastusteenindaja <span class="r-count">(3)</span></div></div></div>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div></div>
     </div>
 
@@ -431,21 +559,46 @@
         <svg class="dh-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8l4 4 4-4"/></svg>
       </button>
       <div class="db"><div class="dc"><div class="dc-divider"></div>
-        <div class="r" data-s="kaido elias tootmisjuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmisjuht</div><div class="r-name">Kaido Elias</div></div></div>
-        <div class="r r-i1" data-s="priit kõrgmaa tootmise tehnoloog"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmise tehnoloog</div><div class="r-name">Priit Kõrgmaa</div></div></div>
-        <div class="r r-i1" data-s="ingrit ruddi tootmiskoordinaator vanemapuhkus"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmiskoordinaator</div><div class="r-name">Ingrit Ruddi <span class="r-note">(vanemapuhkusel)</span></div></div></div>
-        <div class="r r-i1" data-s="eda erg tiimijuht soe toit võileib salat võsa"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tiimijuht (Soe ja VõSa)</div><div class="r-name">Eda Erg</div></div></div>
-        <div class="r r-i1" data-s="maili oberg tiimijuht pannkook"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tiimijuht (Pannkook)</div><div class="r-name">Maili Oberg</div></div></div>
-        <div class="r r-i2" data-s="tootmistöötajad"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmistöötajad</div></div></div>
-        <div style="height:8px;"></div>
-        <div class="r r-i1" data-s="ago lõhmus hooldusjuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Hooldusjuht</div><div class="r-name">Ago Lõhmus</div></div></div>
-        <div class="r r-i2" data-s="andrus remmelg hooldusspetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Hooldusspetsialist</div><div class="r-name">Andrus Remmelg</div></div></div>
-        <div class="r r-i2" data-s="tiit lõhmus mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Tiit Lõhmus</div></div></div>
-        <div class="r r-i2" data-s="raivo vahtre mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Raivo Vahtre</div></div></div>
-        <div class="r r-i2" data-s="vladimir botvinko mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Vladimir Botvinko</div></div></div>
-        <div class="r r-i2" data-s="kris soitu mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Kris Soitu</div></div></div>
-        <div class="r r-i2" data-s="peter karjus mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Peter Karjus</div></div></div>
-        <div class="r r-i2" data-s="valdo kukk territooriumi hooldaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Territooriumi hooldaja</div><div class="r-name">Valdo Kukk</div></div></div>
+        <ul class="tree">
+          <li><div class="r" data-s="kaido elias tootmisjuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmisjuht</div><div class="r-name">Kaido Elias</div></div></div>
+            <ul>
+              <li><div class="r" data-s="priit kõrgmaa tootmise tehnoloog"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmise tehnoloog</div><div class="r-name">Priit Kõrgmaa</div></div></div>
+              </li>
+              <li><div class="r" data-s="ingrit ruddi tootmiskoordinaator vanemapuhkus"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmiskoordinaator</div><div class="r-name">Ingrit Ruddi <span class="r-note">(vanemapuhkusel)</span></div></div></div>
+              </li>
+              <li><div class="r" data-s="eda erg tiimijuht soe toit võileib salat võsa"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tiimijuht (Soe ja VõSa)</div><div class="r-name">Eda Erg</div></div></div>
+                <ul>
+                  <li><div class="r" data-s="tootmistöötajad"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmistöötajad</div></div></div>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="r" data-s="maili oberg tiimijuht pannkook"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tiimijuht (Pannkook)</div><div class="r-name">Maili Oberg</div></div></div>
+                <ul>
+                  <li><div class="r" data-s="tootmistöötajad"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootmistöötajad</div></div></div>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="r" data-s="ago lõhmus hooldusjuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Hooldusjuht</div><div class="r-name">Ago Lõhmus</div></div></div>
+                <ul>
+                  <li><div class="r" data-s="andrus remmelg hooldusspetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Hooldusspetsialist</div><div class="r-name">Andrus Remmelg</div></div></div>
+                  </li>
+                  <li><div class="r" data-s="tiit lõhmus mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Tiit Lõhmus</div></div></div>
+                  </li>
+                  <li><div class="r" data-s="raivo vahtre mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Raivo Vahtre</div></div></div>
+                  </li>
+                  <li><div class="r" data-s="vladimir botvinko mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Vladimir Botvinko</div></div></div>
+                  </li>
+                  <li><div class="r" data-s="kris soitu mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Kris Soitu</div></div></div>
+                  </li>
+                  <li><div class="r" data-s="peter karjus mehaanik"><div class="r-pip"></div><div class="r-body"><div class="r-title">Mehaanik</div><div class="r-name">Peter Karjus</div></div></div>
+                  </li>
+                  <li><div class="r" data-s="valdo kukk territooriumi hooldaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Territooriumi hooldaja</div><div class="r-name">Valdo Kukk</div></div></div>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div></div>
     </div>
 
@@ -460,13 +613,24 @@
         <svg class="dh-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8l4 4 4-4"/></svg>
       </button>
       <div class="db"><div class="dc"><div class="dc-divider"></div>
-        <div class="r" data-s="triin lõoke turundus tootearendusjuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Turundus- ja tootearendusjuht</div><div class="r-name">Triin Lõoke</div></div></div>
-        <div class="r r-i1" data-s="egle voog turunduse projektijuht turundus"><div class="r-pip"></div><div class="r-body"><div class="r-title">Turunduse projektijuht</div><div class="r-name">Egle Voog</div></div></div>
-        <div class="r r-i1" data-s="tiina mürk tootejuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootejuht</div><div class="r-name">Tiina Mürk</div></div></div>
-        <div class="r r-i1" data-s="heli sepp tootejuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootejuht</div><div class="r-name">Heli Sepp</div></div></div>
-        <div class="r r-i1" data-s="anneli loodus tootearendustehnoloog"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootearendustehnoloog</div><div class="r-name">Anneli Loodus</div></div></div>
-        <div class="r r-i1" data-s="anette russ tootearendustehnoloog"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootearendustehnoloog</div><div class="r-name">Anette Russ</div></div></div>
-        <div class="r r-i1" data-s="biia kiirend tootearendustehnoloog"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootearendustehnoloog</div><div class="r-name">Biia Kiirend</div></div></div>
+        <ul class="tree">
+          <li><div class="r" data-s="triin lõoke turundus tootearendusjuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Turundus- ja tootearendusjuht</div><div class="r-name">Triin Lõoke</div></div></div>
+            <ul>
+              <li><div class="r" data-s="egle voog turunduse projektijuht turundus"><div class="r-pip"></div><div class="r-body"><div class="r-title">Turunduse projektijuht</div><div class="r-name">Egle Voog</div></div></div>
+              </li>
+              <li><div class="r" data-s="tiina mürk tootejuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootejuht</div><div class="r-name">Tiina Mürk</div></div></div>
+              </li>
+              <li><div class="r" data-s="heli sepp tootejuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootejuht</div><div class="r-name">Heli Sepp</div></div></div>
+              </li>
+              <li><div class="r" data-s="anneli loodus tootearendustehnoloog"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootearendustehnoloog</div><div class="r-name">Anneli Loodus</div></div></div>
+              </li>
+              <li><div class="r" data-s="anette russ tootearendustehnoloog"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootearendustehnoloog</div><div class="r-name">Anette Russ</div></div></div>
+              </li>
+              <li><div class="r" data-s="biia kiirend tootearendustehnoloog"><div class="r-pip"></div><div class="r-body"><div class="r-title">Tootearendustehnoloog</div><div class="r-name">Biia Kiirend</div></div></div>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div></div>
     </div>
 
@@ -502,7 +666,7 @@ function toggleDept(dept) {
 
 function toggleAll(open) {
   autoOpened.clear();
-  document.querySelectorAll('.dept:not(.static)').forEach(d => setOpen(d, open));
+  document.querySelectorAll('.dept').forEach(d => setOpen(d, open));
 }
 
 // Väiketähed ja ilma täppideta: "Kõiv" ja "koiv" on sama.
@@ -527,6 +691,7 @@ function textOf(el) {
 
 function groupName(el) {
   if (el.closest('.footer')) return 'Töökeskkonna kontaktid';
+  if (el.closest('.staff-card')) return 'Arendusjuht';
   if (el.closest('.top-card')) return 'Tegevjuht';
   const dept = el.closest('.dept');
   return dept ? dept.querySelector('.dh-title').textContent.trim() : '';
@@ -564,7 +729,7 @@ function doSearch(val) {
     if (!matchedDepts.has(dept)) { setOpen(dept, false); autoOpened.delete(dept); }
   });
   matchedDepts.forEach(dept => {
-    if (!dept.classList.contains('open') && !dept.classList.contains('static')) {
+    if (!dept.classList.contains('open')) {
       setOpen(dept, true); autoOpened.add(dept);
     }
   });
