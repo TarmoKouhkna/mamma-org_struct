@@ -99,11 +99,18 @@
     flex: 1; min-width: 180px; max-width: 340px;
     padding: 9px 14px 9px 36px; border: 1px solid var(--border); border-radius: 8px;
     font-family: inherit; font-size: 14px; font-weight: 400; color: var(--ink);
-    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239D99A6' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cline x1='10.2' y1='10.2' x2='13.5' y2='13.5'/%3E%3C/svg%3E") 12px center no-repeat;
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23726E7B' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cline x1='10.2' y1='10.2' x2='13.5' y2='13.5'/%3E%3C/svg%3E") 12px center no-repeat;
     outline: none; transition: var(--transition);
   }
   .search:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow); }
   .search::placeholder { color: var(--ink-4); }
+
+  .search-status {
+    flex: 1 1 220px; min-width: 0;
+    font-size: 14px; line-height: 1.4; color: var(--ink-3);
+  }
+  .search-status:empty { display: none; }
+  .search-status strong { color: var(--ink); font-weight: 600; }
 
   /* ── TOP HIERARCHY ── */
   .top-cards {
@@ -203,7 +210,9 @@
     transition: background var(--transition);
   }
   .r:hover { background: var(--surface); }
-  .r.match { background: #FFF8E1; }
+  .r.match, .vol.match { background: #FFF8E1; }
+  .vol { border-radius: 4px; padding: 1px 3px; margin: 0 -3px; transition: background var(--transition); }
+  .top-card.ceo.match { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--red), 0 6px 24px rgba(212,43,43,0.25); }
 
   .r-i1 { padding-left: 24px; }
   .r-i2 { padding-left: 46px; }
@@ -230,6 +239,8 @@
     font-size: 13px; color: var(--ink-3); line-height: 1.8;
   }
   .footer strong { color: var(--ink-2); font-weight: 600; }
+  .footer { transition: border-color var(--transition), box-shadow var(--transition); }
+  .footer.hl { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow); }
 
   /* ── PRINT BTN ── */
   .print-fab {
@@ -297,11 +308,12 @@
   <div class="toolbar">
     <button class="tb" onclick="toggleAll(true)">↓ Ava kõik</button>
     <button class="tb" onclick="toggleAll(false)">↑ Sulge kõik</button>
-    <input type="text" class="search" aria-label="Otsi nime või ametit" placeholder="Otsi nime või ametit…" oninput="doSearch(this.value)">
+    <input type="text" class="search" aria-label="Otsi nime või ametit" placeholder="Otsi nime või ametit…" aria-describedby="search-status" oninput="doSearch(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { this.value = ''; doSearch(''); }">
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
   </div>
 
   <div class="top-cards">
-    <div class="top-card ceo">
+    <div class="top-card ceo" data-s="aivo varem tegevjuht">
       <div class="tc-role">Tegevjuht</div>
       <div class="tc-name">Aivo Varem</div>
     </div>
@@ -313,7 +325,7 @@
 
     <!-- ARENDUSJUHT -->
     <div class="dept c-dev static">
-      <div class="dh">
+      <div class="dh" data-s="liis anette pae arendusjuht lean koordinaator">
         <div class="dh-dot"></div>
         <div class="dh-text">
           <div class="dh-title">Arendusjuht</div>
@@ -462,8 +474,8 @@
 
   <div class="footer">
     <strong>Töökeskkonna kontaktid</strong><br>
-    Töökeskkonnaspetsialist: Tarmo Kõuhkna<br>
-    Töökeskkonnavolinikud: Margo Asten, Zakhar Hubnytskyi, Külli Kram, Maie Laanemets, Silvi Orgusaar, Dagmar Puuorg
+    Töökeskkonnaspetsialist: <span class="vol" data-s="töökeskkonnaspetsialist">Tarmo Kõuhkna</span><br>
+    Töökeskkonnavolinikud: <span class="vol" data-s="töökeskkonnavolinik">Margo Asten</span>, <span class="vol" data-s="töökeskkonnavolinik">Zakhar Hubnytskyi</span>, <span class="vol" data-s="töökeskkonnavolinik">Külli Kram</span>, <span class="vol" data-s="töökeskkonnavolinik">Maie Laanemets</span>, <span class="vol" data-s="töökeskkonnavolinik">Silvi Orgusaar</span>, <span class="vol" data-s="töökeskkonnavolinik">Dagmar Puuorg</span>
   </div>
 
 </div>
@@ -479,27 +491,96 @@ function setOpen(dept, open) {
   if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
+// Osakonnad, mille otsing avas. Need suletakse, kui otsing neid enam ei leia
+// või kui otsing tühjendatakse. Käsitsi avatud osakonnad jäävad lahti.
+const autoOpened = new Set();
+
 function toggleDept(dept) {
+  autoOpened.delete(dept);
   setOpen(dept, !dept.classList.contains('open'));
 }
 
 function toggleAll(open) {
+  autoOpened.clear();
   document.querySelectorAll('.dept:not(.static)').forEach(d => setOpen(d, open));
 }
 
+// Väiketähed ja ilma täppideta: "Kõiv" ja "koiv" on sama.
+function fold(str) {
+  return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// Iga otsingusõna peab sobima mõne sõna algusega või, kui sõnas on vähemalt 3 tähte,
+// liitsõna järelosaga: "juht" leiab "Müügijuht", aga "aivo" ei leia "Raivo".
+function matches(haystack, tokens) {
+  const words = haystack.split(/[^\p{L}\p{N}]+/u);
+  return tokens.every(t => words.some(w => w.startsWith(t) || (t.length >= 3 && w.indexOf(t, 3) !== -1)));
+}
+
+// Elemendi tekst tühikutega tükkide vahel ("Mehaanik" + "Raivo" ei liitu üheks sõnaks).
+function textOf(el) {
+  const parts = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) parts.push(walker.currentNode.nodeValue);
+  return parts.join(' ');
+}
+
+function groupName(el) {
+  if (el.closest('.footer')) return 'Töökeskkonna kontaktid';
+  if (el.closest('.top-card')) return 'Tegevjuht';
+  const dept = el.closest('.dept');
+  return dept ? dept.querySelector('.dh-title').textContent.trim() : '';
+}
+
 function doSearch(val) {
-  const q = val.toLowerCase().trim();
-  document.querySelectorAll('.r').forEach(r => r.classList.remove('match'));
-  document.querySelectorAll('.dept').forEach(d => d.classList.remove('hl'));
-  if (!q || q.length < 2) return;
-  document.querySelectorAll('.r').forEach(r => {
-    const data = (r.getAttribute('data-s') || '') + ' ' + r.textContent;
-    if (data.toLowerCase().includes(q)) {
-      r.classList.add('match');
-      const dept = r.closest('.dept');
-      if (dept) { setOpen(dept, true); dept.classList.add('hl'); }
+  const raw = val.trim();
+  const status = document.getElementById('search-status');
+  const items = document.querySelectorAll('[data-s]');
+  items.forEach(el => el.classList.remove('match'));
+  document.querySelectorAll('.dept, .footer').forEach(d => d.classList.remove('hl'));
+
+  const matchedDepts = new Set();
+  const groups = [];
+  let count = 0;
+
+  if (raw.length >= 2) {
+    const tokens = fold(raw).split(/\s+/).filter(Boolean);
+    items.forEach(el => {
+      const haystack = fold(el.getAttribute('data-s') + ' ' + textOf(el));
+      if (!matches(haystack, tokens)) return;
+      count++;
+      el.classList.add('match');
+      const dept = el.closest('.dept');
+      if (dept) { dept.classList.add('hl'); matchedDepts.add(dept); }
+      const footer = el.closest('.footer');
+      if (footer) footer.classList.add('hl');
+      const name = groupName(el);
+      if (name && !groups.includes(name)) groups.push(name);
+    });
+  }
+
+  // Sulge osakonnad, mille otsing varem avas, aga mis enam ei sobi.
+  autoOpened.forEach(dept => {
+    if (!matchedDepts.has(dept)) { setOpen(dept, false); autoOpened.delete(dept); }
+  });
+  matchedDepts.forEach(dept => {
+    if (!dept.classList.contains('open') && !dept.classList.contains('static')) {
+      setOpen(dept, true); autoOpened.add(dept);
     }
   });
+
+  status.textContent = '';
+  if (!raw) return;
+  if (raw.length < 2) {
+    status.textContent = 'Sisesta vähemalt 2 tähte.';
+  } else if (count === 0) {
+    const shown = raw.length > 40 ? raw.slice(0, 40) + '…' : raw;
+    status.textContent = '„' + shown + '“ ei leitud. Proovi nime osa või ametit.';
+  } else {
+    const b = document.createElement('strong');
+    b.textContent = count + (count === 1 ? ' vaste' : ' vastet');
+    status.append(b, ': ' + groups.join(', '));
+  }
 }
 </script>
 
