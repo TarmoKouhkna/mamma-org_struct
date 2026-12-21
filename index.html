@@ -142,13 +142,18 @@
     text-align: center;
     animation: fadeUp 0.5s ease both;
   }
+  /* Tegevjuht: sama kaart nagu teistel, eristub ainult punase täpi ja paksema kirjaga. */
   .top-card.ceo {
-    background: var(--red);
-    color: white;
-    box-shadow: var(--shadow-lg);
+    padding: 12px 24px;
+    background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-md);
+    transition: border-color var(--transition), box-shadow var(--transition);
   }
-  .top-card.ceo .tc-role { font-family: var(--font-brand); font-weight: 800; font-size: 16px; }
-  .top-card.ceo .tc-name { font-weight: 500; font-size: 14px; margin-top: 2px; }
+  .top-card.ceo .tc-role {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: var(--font-brand); font-weight: 800; font-size: 16px;
+  }
+  .top-card.ceo .tc-dot { width: 10px; height: 10px; border-radius: 4px; flex-shrink: 0; background: var(--red); }
+  .top-card.ceo .tc-name { font-weight: 400; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
 
   /* Tüvi: tegevjuhilt alla osakondade siinini; arendusjuht ripub selle küljes staabirollina. */
   .trunk {
@@ -169,7 +174,7 @@
   .staff-card .tc-role { font-family: var(--font-brand); font-weight: 600; font-size: 14px; }
   .staff-card .tc-name { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
   .staff-card .tc-note { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
-  .top-card.staff-card.match { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow), var(--shadow-md); }
+  .top-card.staff-card.match, .top-card.ceo.match { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow), var(--shadow-md); }
 
   /* Siin: horisontaalne joon üle kogu ruudustiku, silt joone peal. */
   .rail {
@@ -285,7 +290,6 @@
   .r.match .r-title, .vol.match { font-weight: 700; }
   .vol.match { margin: 0 2px; }
   .vol { border-radius: 4px; padding: 1px 3px; margin: 0 -3px; transition: background var(--transition); }
-  .top-card.ceo.match { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--red), var(--shadow-lg); }
 
   /* ── ALLUVUSPUU ──
      Täpp on joondatud ameti reaga (y = 17px rea ülaservast), nii et ühendusjoon
@@ -465,7 +469,7 @@
 
   <div class="top-cards">
     <div class="top-card ceo" data-s="aivo varem tegevjuht">
-      <div class="tc-role">Tegevjuht</div>
+      <div class="tc-role"><span class="tc-dot" aria-hidden="true"></span>Tegevjuht</div>
       <div class="tc-name">Aivo Varem</div>
     </div>
     <div class="trunk">
