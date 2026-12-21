@@ -7,8 +7,15 @@
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/CyGroteskWide-Heavy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/CyGroteskWide-Demi.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Mamma brändifont pealkirjadele; nimed, ametid ja otsing jäävad Outfit'i. */
+  @font-face { font-family: 'Cy Grotesk Wide'; src: url('fonts/CyGroteskWide-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Cy Grotesk Wide'; src: url('fonts/CyGroteskWide-Demi.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'Cy Grotesk Wide'; src: url('fonts/CyGroteskWide-Heavy.woff2') format('woff2'); font-weight: 800; font-display: swap; }
 
   :root {
     --red: #D42B2B;
@@ -29,6 +36,7 @@
     --shadow-md: 0 2px 8px rgba(20,18,24,0.05), 0 8px 24px rgba(20,18,24,0.04);
     --shadow-lg: 0 4px 12px rgba(20,18,24,0.06), 0 16px 40px rgba(20,18,24,0.06);
     --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --font-brand: 'Cy Grotesk Wide', 'Outfit', sans-serif;
   }
 
   body {
@@ -67,7 +75,7 @@
     border-radius: 6px;
   }
   .header h1 {
-    font-size: 23px; font-weight: 700; color: white; letter-spacing: -0.3px;
+    font-family: var(--font-brand); font-size: 21px; font-weight: 800; color: white;
   }
   .header .subtitle {
     font-size: 14px; font-weight: 400; color: rgba(255,255,255,0.5); margin-top: 2px;
@@ -139,7 +147,7 @@
     color: white;
     box-shadow: var(--shadow-lg);
   }
-  .top-card.ceo .tc-role { font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
+  .top-card.ceo .tc-role { font-family: var(--font-brand); font-weight: 800; font-size: 16px; }
   .top-card.ceo .tc-name { font-weight: 500; font-size: 14px; margin-top: 2px; }
 
   /* Tüvi: tegevjuhilt alla osakondade siinini; arendusjuht ripub selle küljes staabirollina. */
@@ -158,7 +166,7 @@
     transition: border-color var(--transition), box-shadow var(--transition);
   }
   .staff-card .tc-dot { width: 10px; height: 10px; border-radius: 4px; flex-shrink: 0; margin-top: 6px; background: #F97316; }
-  .staff-card .tc-role { font-weight: 700; font-size: 16px; letter-spacing: -0.15px; }
+  .staff-card .tc-role { font-family: var(--font-brand); font-weight: 600; font-size: 14px; }
   .staff-card .tc-name { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
   .staff-card .tc-note { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
   .top-card.staff-card.match { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow), var(--shadow-md); }
@@ -178,7 +186,7 @@
   }
   .arr-label {
     position: relative; z-index: 1; padding: 0 12px; background: var(--surface);
-    font-size: 13px; color: var(--ink-4); font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase;
+    font-family: var(--font-brand); font-size: 12px; color: var(--ink-4); font-weight: 400; letter-spacing: 0.3px; text-transform: uppercase;
   }
 
   /* ── DEPARTMENTS ── */
@@ -248,7 +256,7 @@
   .dept.open .dh-dot { transform: scale(1.2); }
 
   .dh-text { flex: 1; }
-  .dh-title { font-weight: 700; font-size: 16px; letter-spacing: -0.15px; }
+  .dh-title { font-family: var(--font-brand); font-weight: 600; font-size: 14px; }
   .dh-sub { font-size: 13px; color: var(--ink-3); margin-top: 2px; font-weight: 400; }
 
   .dh-chevron {
@@ -329,7 +337,7 @@
     display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px 32px;
     transition: border-color var(--transition), box-shadow var(--transition);
   }
-  .footer-title { font-size: 13px; color: var(--ink-2); font-weight: 600; margin: 0; }
+  .footer-title { font-family: var(--font-brand); font-size: 12px; color: var(--ink-2); font-weight: 600; margin: 0; }
   .abbr-list { margin: 0; }
   .abbr-list div { display: flex; gap: 6px; }
   .abbr-list dt { color: var(--ink-2); font-weight: 600; flex-shrink: 0; }
@@ -411,6 +419,10 @@
     .grid { grid-template-columns: 1fr; }
     .main { padding: 16px 14px 100px; }
     .header { padding: 20px 16px; }
+    .header-inner { gap: 14px; }
+    .header-inner > div { min-width: 0; }
+    .header-logo { height: 36px; }
+    .header h1 { font-size: 18px; overflow-wrap: break-word; }
     .search-wrap { max-width: 100%; }
     .footer { grid-template-columns: 1fr; }
     .print-fab { display: none; }
@@ -418,7 +430,7 @@
        ekraanilugeja loeb selle siiski ette. */
     .staff-branch { flex-basis: 14px; }
     .top-card.staff-card { padding: 10px 12px; gap: 8px; }
-    .staff-card .tc-role { font-size: 15px; }
+    .staff-card .tc-role { font-size: 13px; }
     .staff-card .tc-dot { margin-top: 5px; }
     .tc-note-extra {
       position: absolute; width: 1px; height: 1px; overflow: hidden;
