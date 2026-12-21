@@ -260,7 +260,7 @@
   }
 
   @media print {
-    .print-fab, .toolbar { display: none !important; }
+    .print-fab, .toolbar, .dh-chevron { display: none !important; }
     .db { max-height: none !important; }
     .dept { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
     .header { background: white; color: var(--ink); }
@@ -276,6 +276,7 @@
     .main { padding: 16px 14px 100px; }
     .header { padding: 20px 16px; }
     .search { max-width: 100%; }
+    .print-fab { display: none; }
   }
 </style>
 </head>
@@ -394,13 +395,13 @@
         <span class="dh-dot"></span>
         <span class="dh-text">
           <span class="dh-title">Personali- ja üldhaldusosakond</span>
-          <span class="dh-sub">Personalijuht</span>
+          <span class="dh-sub">Personalijuht <span class="r-note">(vakantne)</span></span>
         </span>
         <svg class="dh-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8l4 4 4-4"/></svg>
       </button>
       <div class="db"><div class="dc"><div class="dc-divider"></div>
-        <div class="r" data-s="personalijuht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Personalijuht</div></div></div>
-        <div class="r r-i1" data-s="tarmo kõuhkna töökeskkonna spetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Töökeskkonna spetsialist</div><div class="r-name">Tarmo Kõuhkna</div></div></div>
+        <div class="r" data-s="personalijuht vakantne vaba ametikoht"><div class="r-pip"></div><div class="r-body"><div class="r-title">Personalijuht</div><div class="r-name"><span class="r-note">(vakantne)</span></div></div></div>
+        <div class="r r-i1" data-s="tarmo kõuhkna töökeskkonnaspetsialist töökeskkonna spetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Töökeskkonnaspetsialist</div><div class="r-name">Tarmo Kõuhkna</div></div></div>
         <div class="r r-i1" data-s="maiu ellermaa haldusspetsialist"><div class="r-pip"></div><div class="r-body"><div class="r-title">Haldusspetsialist</div><div class="r-name">Maiu Ellermaa</div></div></div>
         <div class="r r-i2" data-s="kokk söökla"><div class="r-pip"></div><div class="r-body"><div class="r-title">Kokk <span class="r-count">(2)</span></div></div></div>
         <div class="r r-i2" data-s="puhastusteenindaja"><div class="r-pip"></div><div class="r-body"><div class="r-title">Puhastusteenindaja <span class="r-count">(3)</span></div></div></div>
@@ -461,7 +462,7 @@
 
   <div class="footer">
     <strong>Töökeskkonna kontaktid</strong><br>
-    Töökeskonnaspetsialist: Tarmo Kõuhkna<br>
+    Töökeskkonnaspetsialist: Tarmo Kõuhkna<br>
     Töökeskkonnavolinikud: Margo Asten, Zakhar Hubnytskyi, Külli Kram, Maie Laanemets, Silvi Orgusaar, Dagmar Puuorg
   </div>
 
