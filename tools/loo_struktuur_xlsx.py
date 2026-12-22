@@ -110,14 +110,14 @@ guide = [
     ('Inimene jääb vanemapuhkusele:  kirjuta veergu „Märkus“ sõna vanemapuhkusel. Tagasi tulles kustuta.', None),
     ('Koht jääb vabaks:  kustuta nimi ja e-post, kirjuta „Märkus“ veergu vakantne.', None),
     ('Uus ametikoht:  täida esimene tühi rida tabeli lõpus: Ülemus ja Osakond rippmenüüst, siis Amet, Nimi ja E-post.', None),
-    ('     ID tekib ise. Ülemuse all näidatakse uut kohta viimasena.', None),
+    ('     Ülemuse all näidatakse uut kohta viimasena.', None),
     ('Ametikoht kaob:  vali selle rea valged lahtrid ja vajuta Delete (rida jääb tühjaks ja lehel seda ei näidata).', None),
     ('     Kui sellele kohale allus keegi, muutub nende rida punaseks – vali neile uus ülemus.', None),
     ('Keegi liigub teise juhi alla:  vali tema real uus Ülemus rippmenüüst.', None),
     ('', None),
     ('Veerud lehel „Struktuur“', 'h'),
-    ('ID – ametikoha püsiv kood, tekib ise ja on lukus. Selle kaudu on alluvad ülemusega seotud: kui ülemuse nimi või amet muutub, jäävad alluvad õige inimese alla.', None),
-    ('Ülemus – ülemuse ametikoha ID (rippmenüü). Ainult tegevjuhil on tühi.', None),
+    ('Ülemus – vali rippmenüüst ülemuse ametikoha kood (nt muugijuht). Kõrvalveerus „Ülemus on“ näed kohe ametit ja nime. Ainult tegevjuhil on tühi.', None),
+    ('     Kood on ametikoha püsiv tunnus (peidetud veerus). Kui ülemuse nimi või amet muutub, jäävad alluvad ikka õige inimese alla. Uuele ametikohale tekib kood ise (nt koht-63).', None),
     ('Osakond – rippmenüü. Tegevjuht ja otse talle alluvad staabirollid (nt arendusjuht) on „Juhtkond“.', None),
     ('Amet – ametinimetus.  Nimi – inimene (grupirea puhul võib olla mitu nime komaga).  E-post – tööaadress.', None),
     ('Arv – grupirea inimeste arv (nt Kokk 2); üksikametikohal tühi.', None),
@@ -142,7 +142,7 @@ protect(wj)
 
 # ── Struktuur ──
 ws = wb.create_sheet('Struktuur')
-cols = [('Kontroll', 18, False), ('ID', 20, False), ('Ülemus', 26, True), ('Ülemus on', 34, False),
+cols = [('Kontroll', 15, False), ('ID', 20, False), ('Ülemus', 26, True), ('Ülemus on', 34, False),
         ('Osakond', 30, True), ('Amet', 32, True), ('Nimi', 26, True), ('E-post', 30, True), ('Arv', 7, True),
         ('Ameti märkus', 22, True), ('Märkus', 18, True), ('Otsingusõnad', 26, True)]
 COL = {name: chr(65 + i) for i, (name, _, _) in enumerate(cols)}
@@ -173,11 +173,11 @@ for r in range(FIRST, LAST + 1):
         f'IF(COUNTIF({ID_RNG},{a})>1,"✖ ID kordub",'
         f'IF(AND(TRIM({b})="",{e}<>"Juhtkond"),"✖ Vali ülemus",'
         f'IF(AND(TRIM({b})<>"",COUNTIFS({ID_RNG},{b},{AMET_RNG},"<>")=0),"✖ Ülemust pole",'
-        f'IF(AND({b}<>"",{b}={a}),"✖ Ülemus on ise",'
+        f'IF(AND({b}<>"",{b}={a}),"✖ Ülemus ise",'
         f'IF(COUNTIF(Osakonnad!$C$2:$C${SMALL + 1},{e})=0,"✖ Vali osakond",'
         f'IF(TRIM({f})="","✖ Amet puudub",'
         f'IF(AND({h}<>"",OR(ISERROR(FIND("@",{h})),ISNUMBER(FIND(" ",TRIM({h}))))),"✖ Vale e-post",'
-        f'IF(AND({i}<>"",NOT(ISNUMBER({i}))),"✖ Arv pole number",'
+        f'IF(AND({i}<>"",NOT(ISNUMBER({i}))),"✖ Arv vale",'
         f'"✔")))))))))')
     if ws[a].value in (None, ''):
         # Uuel real tekib ID ise, kui reale midagi kirjutatakse. Read ei liigu (lisada/kustutada ei saa),
@@ -213,6 +213,7 @@ ws.conditional_formatting.add(f'{B}{FIRST}:{B}{LAST}', FormulaRule(
 ws.conditional_formatting.add(f'{A}{FIRST}:{A}{LAST}', FormulaRule(
     formula=[f'AND({A}{FIRST}<>"",COUNTIF({ID_RNG},{A}{FIRST})>1)'], fill=P_BAD))
 ws.freeze_panes = f'{COL["ID"]}{FIRST}'
+ws.column_dimensions[A].hidden = True   # ID on peidus: tekib ise ja on lukus, täitja ei pea seda nägema
 ws.auto_filter.ref = f'A{HDR}:{COL["Otsingusõnad"]}{LAST}'
 
 def dv(sheet, rng, **kw):
@@ -220,8 +221,8 @@ def dv(sheet, rng, **kw):
     sheet.add_data_validation(v); v.add(rng)
 
 dv(ws, f'{B}{FIRST}:{B}{LAST}', type='list', formula1=f'={ID_RNG}',
-   promptTitle='Ülemus', prompt='Vali rippmenüüst ülemuse ID. Kõrvalveerus „Ülemus on“ näed, kes see on.',
-   errorTitle='Sellist ülemust pole', error='Vali ülemus rippmenüüst (ID veerust B).')
+   promptTitle='Ülemus', prompt='Vali rippmenüüst ülemuse ametikoha kood. Kõrvalveerus „Ülemus on“ näed, kes see on.',
+   errorTitle='Sellist ülemust pole', error='Vali ülemus rippmenüüst.')
 dv(ws, f'{E}{FIRST}:{E}{LAST}', type='list', formula1=f'=Osakonnad!$C$2:$C${SMALL + 1}',
    promptTitle='Osakond', prompt='Vali osakond rippmenüüst.',
    errorTitle='Tundmatu osakond', error='Vali osakond rippmenüüst. Uue osakonna saab lisada lehel „Osakonnad“.')
@@ -240,7 +241,7 @@ protect(ws)
 # ── väikesed lehed: veerg A "Kontroll" (lukus valem), seejärel andmeveerud ──
 def small_sheet(title, cols, data, keys, check=None):
     if check:
-        cols = [('Kontroll', 18, False)] + cols
+        cols = [('Kontroll', 15, False)] + cols
     w = wb.create_sheet(title)
     header(w, 1, cols)
     style_body(w, 2, SMALL + 1, cols)
@@ -270,7 +271,7 @@ wo = small_sheet('Osakonnad', [('ID', 14, False), ('Nimi', 36, True), ('Värv', 
     f'IF(TRIM(C{r})="","✖ Nimi puudub",'
     f'IF(COUNTIF($C$2:$C${N1},C{r})>1,"✖ Nimi kordub",'
     f'IF(NOT({HEX(f"D{r}")}),"✖ Vale värv",'
-    f'IF(AND(B{r}<>"juhtkond",COUNTIF(Struktuur!${E}${FIRST}:${E}${LAST},C{r})=0),"✔ Tühi, ei näidata",'
+    f'IF(AND(B{r}<>"juhtkond",COUNTIF(Struktuur!${E}${FIRST}:${E}${LAST},C{r})=0),"✔ Tühi",'
     f'"✔")))))'))
 wo.column_dimensions['B'].hidden = True   # ID: lukus ja peidus, uuele osakonnale tekib see nime järgi
 for n, row in enumerate(S['osakonnad']):
@@ -287,9 +288,9 @@ dv(wo, f'C2:C{N1}', type='custom', formula1=f'COUNTIF($C$2:$C${N1},C2)=1',
 
 small_sheet('Lühendid', [('Lühend', 12, True), ('Selgitus', 50, True)], S['lühendid'], ['lühend', 'selgitus'], check=lambda r: (
     f'IF(AND(TRIM(B{r})="",TRIM(C{r})=""),"",'
-    f'IF(TRIM(B{r})="","✖ Lühend puudub",'
-    f'IF(TRIM(C{r})="","✖ Selgitus puudub",'
-    f'IF(COUNTIF($B$2:$B${N1},B{r})>1,"✖ Lühend kordub","✔"))))'))
+    f'IF(TRIM(B{r})="","✖ Lisa lühend",'
+    f'IF(TRIM(C{r})="","✖ Lisa selgitus",'
+    f'IF(COUNTIF($B$2:$B${N1},B{r})>1,"✖ Kordub","✔"))))'))
 
 roles = list(dict.fromkeys(str(x['roll']).strip() for x in S['töökeskkond'] if str(x.get('roll', '')).strip()))
 ROLE_LIST = '{' + ','.join(f'"{x}"' for x in roles) + '}'
