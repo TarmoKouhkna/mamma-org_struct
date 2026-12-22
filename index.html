@@ -739,14 +739,19 @@ async function readWorkbook(buf) {
 }
 
 // Leht objektideks: esimene rida on päis; tühjad read jäetakse vahele.
+// Päiseks on esimene rida, kus on vähemalt kaks täidetud lahtrit (selle kohal võib olla pealkiri ja olekurida).
+// Veerud „Kontroll“ ja „Ülemus on“ on Exceli abivalemid, neid lehel ei kasutata.
+const HELPER_COLS = new Set(['kontroll', 'ülemus on']);
 function table(rows) {
-  const head = (rows[0] || []).map(h => String(h ?? '').trim().toLowerCase());
+  let h = 0;
+  while (h < rows.length && (rows[h] || []).filter(c => String(c ?? '').trim()).length < 2) h++;
+  const head = (rows[h] || []).map(x => String(x ?? '').trim().toLowerCase());
   const out = [];
-  for (let i = 1; i < rows.length; i++) {
+  for (let i = h + 1; i < rows.length; i++) {
     const r = rows[i] || [];
     const o = { _row: i + 1 };
     let any = false;
-    head.forEach((h, j) => { const v = String(r[j] ?? '').trim(); o[h] = v; if (v) any = true; });
+    head.forEach((k, j) => { const v = String(r[j] ?? '').trim(); o[k] = v; if (v && !HELPER_COLS.has(k)) any = true; });
     if (any) out.push(o);
   }
   return out;

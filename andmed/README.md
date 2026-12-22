@@ -4,12 +4,12 @@ Organisatsiooni struktuuri leht ehitatakse failist **`struktuur.xlsx`**. Koodi m
 
 ## Kuidas uuendada
 
-1. Laadi see fail alla (fail `struktuur.xlsx` → nupp „Download raw file“).
-2. Muuda Excelis ja salvesta. Täpne juhend on faili esimesel lehel **„Juhend“**.
-3. Ava GitHubis see kaust, vali **Add file → Upload files**, lohista fail sisse (sama nimega) ja vajuta **Commit changes**.
+1. Kolleeg muudab Excelis faili `struktuur.xlsx` (juhend on faili esimesel lehel „Juhend“) ja saadab selle Tarmole.
+2. Enne üleslaadimist ava fail ja vaata lehe „Struktuur“ ülaosas olekurida: **roheline** tähendab, et fail on korras, **punane** näitab, mitu viga on. Veerg „Kontroll“ näitab iga rea juures, mis on valesti.
+3. Ava GitHubis see kaust, vali **Add file → Upload files**, lohista fail sisse (nimi peab olema täpselt `struktuur.xlsx`) ja vajuta **Commit changes**.
 4. Leht uueneb mõne minuti pärast. Kui vana seis jääb ette, värskenda lehte.
 
-Kui tabelis on viga (nt ülemuse ID-d pole olemas), näitab leht ülaosas punast kasti koos rea numbriga.
+Excelis saab muuta ainult valgeid lahtreid. Lehtede kaitse ja kontrollvalemid on tehtud skriptiga `tools/loo_struktuur_xlsx.py`. Kui lehe kaitse on vaja maha võtta (nt veeru lisamiseks), käivita skript uuesti: see võtab andmed olemasolevast failist ja ehitab kaitse ja kontrollid uuesti.
 
 ## Lühidalt veergudest (leht „Struktuur“)
 
