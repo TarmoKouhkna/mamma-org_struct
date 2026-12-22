@@ -113,8 +113,9 @@ guide = [
     ('Märkus – näidatakse nime järel sulgudes (nt vanemapuhkusel, vakantne).  Otsingusõnad – lisasõnad otsingu jaoks.', None),
     ('', None),
     ('Muud lehed', 'h'),
-    ('Osakonnad – osakondade järjekord, nimi ja värv.  Lühendid – lühendid ja selgitused, mis kuvatakse lehel.', None),
-    ('Töökeskkond – jaluse kontaktid (töökeskkonnavolinikud, esmaabiandjad).  Seaded – päise tekst ja andmete seis (nt 01/2027).', None),
+    ('Osakonnad – osakondade järjekord, nimi ja värv. ID on lukus (sellest tulevad osakonna lingid). Uue osakonna jaoks täida tühjal real nimi ja värv.', None),
+    ('Lühendid – lühendid ja selgitused, mis kuvatakse lehel.  Igal lehel on veerg „Kontroll“; kõigi lehtede vead loetakse kokku lehe „Struktuur“ olekureal.', None),
+    ('Töökeskkond – jaluse kontaktid. Roll vali rippmenüüst. E-post võib jääda tühjaks.  Seaded – päise tekst ja andmete seis (nt 01/2027).', None),
     ('', None),
     ('NB! Leht on avalik: lisa ainult nimi, amet ja tööaadress. Ära lisa telefoninumbreid, isikukoode ega muid isikuandmeid.', 'warn'),
 ]
@@ -160,7 +161,7 @@ for r in range(FIRST, LAST + 1):
         f'IF(AND(TRIM({b})="",{e}<>"Juhtkond"),"✖ Vali ülemus",'
         f'IF(AND(TRIM({b})<>"",COUNTIF({ID_RNG},{b})=0),"✖ Sellist ülemust pole",'
         f'IF(AND({b}<>"",{b}={a}),"✖ Ei saa olla iseenda ülemus",'
-        f'IF(COUNTIF(Osakonnad!$B$2:$B${SMALL + 1},{e})=0,"✖ Vali osakond",'
+        f'IF(COUNTIF(Osakonnad!$C$2:$C${SMALL + 1},{e})=0,"✖ Vali osakond",'
         f'IF(TRIM({f})="","✖ Amet puudub",'
         f'IF(AND({h}<>"",OR(ISERROR(FIND("@",{h})),ISNUMBER(FIND(" ",TRIM({h}))))),"✖ Vigane e-post",'
         f'IF(AND({i}<>"",NOT(ISNUMBER({i}))),"✖ Arv peab olema number",'
@@ -175,7 +176,12 @@ ws.merge_cells(f'A1:{COL["Otsingusõnad"]}1'); ws.merge_cells(f'A2:{COL["Otsingu
 ws['A1'] = 'Organisatsiooni struktuur · muuda ainult valgeid lahtreid · juhend on lehel „Juhend“'
 ws['A1'].font = Font(bold=True, size=13)
 roots = f'SUMPRODUCT((LEN(TRIM({B}{FIRST}:{B}{LAST}))=0)*(LEN(TRIM({A}{FIRST}:{A}{LAST}))>0))'
-ws['A2'] = (f'=IF(COUNTIF({KR},"✖*")>0,"✖ Vigu: "&COUNTIF({KR},"✖*")&" – parandamist vajavad read on punased (veerg Kontroll)",'
+SR = f'$A$2:$A${SMALL + 1}'
+cnt = {'Struktuur': f'COUNTIF({KR},"✖*")', 'Osakonnad': f'COUNTIF(Osakonnad!{SR},"✖*")',
+       'Lühendid': f'COUNTIF(Lühendid!{SR},"✖*")', 'Töökeskkond': f'COUNTIF(Töökeskkond!{SR},"✖*")'}
+total = '(' + '+'.join(cnt.values()) + ')'
+where = '&'.join(f'IF({c}>0,"{n}: "&{c}&"  ","")' for n, c in cnt.items())
+ws['A2'] = (f'=IF({total}>0,"✖ Vigu kokku "&{total}&" – vaata veergu Kontroll.  "&{where},'
             f'IF({roots}<>1,"✖ Täpselt ühel real (tegevjuht) peab Ülemus olema tühi – praegu "&{roots},'
             f'"✔ Kõik korras – salvesta ja saada fail Tarmole"))')
 ws['A2'].font = Font(bold=True, size=12); ws.row_dimensions[2].height = 24
@@ -199,7 +205,7 @@ def dv(sheet, rng, **kw):
 dv(ws, f'{B}{FIRST}:{B}{LAST}', type='list', formula1=f'={ID_RNG}',
    promptTitle='Ülemus', prompt='Vali rippmenüüst ülemuse ID. Kõrval veerus näed, kes see on.',
    errorTitle='Sellist ülemust pole', error='Vali ülemus rippmenüüst (ID veerust B).')
-dv(ws, f'{E}{FIRST}:{E}{LAST}', type='list', formula1=f'=Osakonnad!$B$2:$B${SMALL + 1}',
+dv(ws, f'{E}{FIRST}:{E}{LAST}', type='list', formula1=f'=Osakonnad!$C$2:$C${SMALL + 1}',
    promptTitle='Osakond', prompt='Vali osakond rippmenüüst.',
    errorTitle='Tundmatu osakond', error='Vali osakond rippmenüüst. Uue osakonna saab lisada lehel „Osakonnad“.')
 dv(ws, f'{A}{FIRST}:{A}{LAST}', type='custom',
@@ -218,38 +224,83 @@ m = DataValidation(type='list', formula1='"vanemapuhkusel,vakantne"', allow_blan
 ws.add_data_validation(m); m.add(f'{COL["Märkus"]}{FIRST}:{COL["Märkus"]}{LAST}')
 protect(ws)
 
-# ── väikesed lehed ──
-def small_sheet(title, cols, data, keys, color_col=None):
+# ── väikesed lehed: veerg A "Kontroll" (lukus valem), seejärel andmeveerud ──
+def small_sheet(title, cols, data, keys, check=None):
+    if check:
+        cols = [('Kontroll', 26, False)] + cols
     w = wb.create_sheet(title)
     header(w, 1, cols)
     style_body(w, 2, SMALL + 1, cols)
+    off = 2 if check else 1
     for n, row in enumerate(data):
-        for j, k in enumerate(keys, 1):
+        for j, k in enumerate(keys):
             v = row.get(k, '')
-            w.cell(2 + n, j, v if v != '' else None)
+            w.cell(2 + n, off + j, v if v != '' else None)
+    if check:
+        for r in range(2, SMALL + 2):
+            w.cell(r, 1, '=' + check(r))
+        rng = f'A2:A{SMALL + 1}'
+        w.conditional_formatting.add(rng, FormulaRule(formula=['LEFT(A2,1)="✖"'], fill=P_BAD, font=F_BAD))
+        w.conditional_formatting.add(rng, FormulaRule(formula=['LEFT(A2,1)="✔"'], font=F_OK))
     w.freeze_panes = 'A2'
     protect(w)
     return w
 
-wo = small_sheet('Osakonnad', [('ID', 14, True), ('Nimi', 36, True), ('Värv', 12, True)],
-                 S['osakonnad'], ['id', 'nimi', 'värv'])
+N1 = SMALL + 1
+HEX = lambda c: f'AND(LEN({c})=7,LEFT({c},1)="#",ISNUMBER(HEX2DEC(MID({c},2,6))))'
+EMAIL_BAD = lambda c: f'AND({c}<>"",OR(ISERROR(FIND("@",{c})),ISNUMBER(FIND(" ",TRIM({c})))))'
+
+# Osakonnad: A Kontroll, B ID (lukus: lingid #osakond ja rida "juhtkond" ei tohi muutuda), C Nimi, D Värv
+wo = small_sheet('Osakonnad', [('ID', 14, False), ('Nimi', 36, True), ('Värv', 12, True)],
+                 S['osakonnad'], ['id', 'nimi', 'värv'], check=lambda r: (
+    f'IF(AND(TRIM(C{r})="",TRIM(D{r})=""),"",'
+    f'IF(TRIM(C{r})="","✖ Nimi puudub",'
+    f'IF(COUNTIF($C$2:$C${N1},C{r})>1,"✖ Sama nimi mitu korda",'
+    f'IF(NOT({HEX(f"D{r}")}),"✖ Värv kujul #RRGGBB",'
+    f'IF(AND(B{r}<>"juhtkond",COUNTIF(Struktuur!${E}${FIRST}:${E}${LAST},C{r})=0),"✔ Tühi osakond, lehel ei näidata",'
+    f'"✔")))))'))
 for n, row in enumerate(S['osakonnad']):
     col = str(row.get('värv', '')).lstrip('#')
     if len(col) == 6:
-        wo.cell(2 + n, 3).fill = PatternFill('solid', fgColor=col); wo.cell(2 + n, 3).font = Font(color='FFFFFF', bold=True)
-dv(wo, f'C2:C{SMALL + 1}', type='custom', formula1='AND(LEN(C2)=7,LEFT(C2,1)="#")',
-   promptTitle='Värv', prompt='Värvikood kujul #RRGGBB, nt #3B82F6.', errorTitle='Vigane värv', error='Kirjuta värv kujul #RRGGBB.')
-dv(wo, f'B2:B{SMALL + 1}', type='custom', formula1=f'COUNTIF($B$2:$B${SMALL + 1},B2)=1',
-   promptTitle='Osakonna nimi', prompt='Nimi, mis on lehel pealkirjaks. Kui muudad nime, muuda ka lehel „Struktuur“ osakonna veergu.',
+        wo.cell(2 + n, 4).fill = PatternFill('solid', fgColor=col); wo.cell(2 + n, 4).font = Font(color='FFFFFF', bold=True)
+    if str(row.get('id', '')).lower() == 'juhtkond':   # juhtkonna nimi on lukus, muuta saab ainult värvi
+        wo.cell(2 + n, 3).protection = LOCK; wo.cell(2 + n, 3).fill = P_LOCK; wo.cell(2 + n, 3).font = F_LOCK
+dv(wo, f'D2:D{N1}', type='custom', formula1=HEX('D2'),
+   promptTitle='Värv', prompt='Värvikood kujul #RRGGBB, nt #3B82F6.', errorTitle='Vigane värv', error='Kirjuta värv kujul #RRGGBB, nt #3B82F6.')
+dv(wo, f'C2:C{N1}', type='custom', formula1=f'COUNTIF($C$2:$C${N1},C2)=1',
+   promptTitle='Osakonna nimi', prompt='Kui muudad nime, vali lehel „Struktuur“ selle osakonna ridadele uus nimi (need muutuvad punaseks).',
    errorTitle='Sama nimi', error='Selline osakond on juba olemas.')
-small_sheet('Lühendid', [('Lühend', 12, True), ('Selgitus', 50, True)], S['lühendid'], ['lühend', 'selgitus'])
-small_sheet('Töökeskkond', [('Roll', 28, True), ('Nimi', 26, True), ('E-post', 32, True)],
-            S['töökeskkond'], ['roll', 'nimi', 'e-post'])
+
+small_sheet('Lühendid', [('Lühend', 12, True), ('Selgitus', 50, True)], S['lühendid'], ['lühend', 'selgitus'], check=lambda r: (
+    f'IF(AND(TRIM(B{r})="",TRIM(C{r})=""),"",'
+    f'IF(TRIM(B{r})="","✖ Lühend puudub",'
+    f'IF(TRIM(C{r})="","✖ Selgitus puudub",'
+    f'IF(COUNTIF($B$2:$B${N1},B{r})>1,"✖ Sama lühend mitu korda","✔"))))'))
+
+roles = list(dict.fromkeys(str(x['roll']).strip() for x in S['töökeskkond'] if str(x.get('roll', '')).strip()))
+ROLE_LIST = '{' + ','.join(f'"{x}"' for x in roles) + '}'
+wt = small_sheet('Töökeskkond', [('Roll', 28, True), ('Nimi', 26, True), ('E-post', 32, True)],
+                 S['töökeskkond'], ['roll', 'nimi', 'e-post'], check=lambda r: (
+    f'IF(COUNTA(B{r}:D{r})=0,"",'
+    f'IF(ISNA(MATCH(TRIM(B{r}),{ROLE_LIST},0)),"✖ Vali roll rippmenüüst",'
+    f'IF(TRIM(C{r})="","✖ Nimi puudub",'
+    f'IF({EMAIL_BAD(f"D{r}")},"✖ Vigane e-post","✔"))))'))
+dv(wt, f'B2:B{N1}', type='list', formula1='"' + ','.join(roles) + '"',
+   promptTitle='Roll', prompt='Vali rippmenüüst. Sama rolliga inimesed näidatakse jaluses ühes reas.',
+   errorTitle='Tundmatu roll', error='Vali roll rippmenüüst.')
+dv(wt, f'D2:D{N1}', type='custom', formula1='AND(ISNUMBER(FIND("@",D2)),ISERROR(FIND(" ",D2)))',
+   promptTitle='E-post', prompt='Võib jääda tühjaks: siis võetakse aadress lehelt „Struktuur“ sama nime järgi.',
+   errorTitle='Vigane e-post', error='Kirjuta e-posti aadress kujul nimi@saarioinen.ee.')
+
 wse = small_sheet('Seaded', [('Seade', 18, False), ('Väärtus', 50, True)], S['seaded'], ['seade', 'väärtus'])
 for r in range(2, SMALL + 2):
     wse.cell(r, 2).number_format = '@'
 for r in range(len(S['seaded']) + 2, SMALL + 2):
     wse.cell(r, 2).protection = LOCK; wse.cell(r, 2).fill = P_LOCK
+for n, row in enumerate(S['seaded']):
+    if str(row.get('seade', '')).lower() == 'andmete seis':
+        dv(wse, f'B{2 + n}', type='textLength', operator='lessThanOrEqual', formula1='40',
+           promptTitle='Andmete seis', prompt='Kuu ja aasta, mis näidatakse päises, nt 01/2027.')
 
 wb.active = 1
 wb.security = WorkbookProtection(lockStructure=True)
