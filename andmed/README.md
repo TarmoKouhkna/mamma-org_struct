@@ -17,7 +17,7 @@ Excelis saab muuta ainult valgeid lahtreid. Ridu lisada, kustutada ega sortida e
 |---|---|
 | ID | ametikoha püsiv kood; peidus ja lukus, tekib uuel real ise (`koht-<rea number>`) |
 | Ülemus | ülemuse ametikoha ID; tegevjuhil tühi |
-| Osakond | osakonna nimi lehelt „Osakonnad“; tegevjuht ja staabirollid: „Juhtkond“ |
+| Osakond | osakonna lühinimi lehelt „Osakonnad“ (nt Tootmine); tegevjuht ja staabirollid: „Juhtkond“ |
 | Amet | ametinimetus |
 | Nimi | inimene; vaba koha puhul tühi ja Märkus „vakantne“ |
 | E-post | täidetud korral avab nimele klõpsamine e-kirja |
@@ -27,3 +27,5 @@ Excelis saab muuta ainult valgeid lahtreid. Ridu lisada, kustutada ega sortida e
 | Otsingusõnad | lisasõnad otsingu jaoks |
 
 Leht on avalik: lisa ainult nimi, amet ja tööaadress, mitte muid isikuandmeid.
+
+Osakonnal on lehel „Osakonnad“ kaks nime: **lühinimi** (Struktuuri lehe rippmenüüs, lukus) ja **pealkiri** (lehel nähtav). Osakonna ümbernimetamiseks muuda ainult pealkirja.

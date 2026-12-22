@@ -782,20 +782,28 @@ function buildModel(sheets) {
   settingRows.forEach(s => { settings[(s['seade'] || '').toLowerCase()] = s['väärtus'] || ''; });
 
   const depts = [];
-  let staffColor = '#F97316', staffDeptName = 'juhtkond';
+  // Osakonnal on lühinimi (Struktuuri lehe rippmenüüs, püsiv) ja pealkiri (lehel nähtav, muudetav).
+  // Struktuuri lehe osakond võib olla kumb tahes. Vanemas failis on ainult veerg „Nimi“.
+  const STAFF = 'juhtkond';
+  let staffColor = '#F97316';
+  const staffKeys = new Set([STAFF]);
+  const deptByKey = new Map();
   deptRows.forEach(d => {
+    const short = d['lühinimi'] || '', title = d['pealkiri'] || d['nimi'] || '';
     const color = /^#[0-9a-f]{6}$/i.test(d['värv']) ? d['värv'] : null;
     if (d['värv'] && !color) errors.push(`Osakonnad, rida ${d._row}: värv „${d['värv']}“ ei ole kujul #RRGGBB.`);
-    if ((d['id'] || '').toLowerCase() === 'juhtkond') {
-      staffDeptName = (d['nimi'] || 'Juhtkond').toLowerCase();
+    if ((d['id'] || '').toLowerCase() === STAFF) {
+      [short, title].forEach(k => k && staffKeys.add(k.toLowerCase()));
       if (color) staffColor = color;
       return;
     }
-    if (!d['nimi']) { if (d['värv']) errors.push(`Osakonnad, rida ${d._row}: nimi puudub.`); return; }
-    const id = (d['id'] || d['nimi']).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    depts.push({ id, name: d['nimi'], key: d['nimi'].toLowerCase(), color: color || '#726E7B', rows: [] });
+    if (!short && !title) { if (d['värv']) errors.push(`Osakonnad, rida ${d._row}: nimi puudub.`); return; }
+    const id = (d['id'] || short || title).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const dept = { id, name: title || short, key: (short || title).toLowerCase(), color: color || '#726E7B', rows: [] };
+    depts.push(dept);
+    [short, title].forEach(k => { if (k && !deptByKey.has(k.toLowerCase())) deptByKey.set(k.toLowerCase(), dept); });
   });
-  const deptByKey = new Map(depts.map(d => [d.key, d]));
+  const staffDeptName = STAFF;
 
   const byId = new Map();
   const people = [];
@@ -811,6 +819,8 @@ function buildModel(sheets) {
     if (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) {
       errors.push(`Struktuur, rida ${p.row}: e-post „${p.email}“ ei ole korrektne.`); p.email = '';
     }
+    if (staffKeys.has(p.dept)) p.dept = STAFF;
+    else if (deptByKey.has(p.dept)) p.dept = deptByKey.get(p.dept).key;
     if (p.dept !== staffDeptName && !deptByKey.has(p.dept)) {
       errors.push(`Struktuur, rida ${p.row}: osakonda „${r['osakond']}“ pole lehel „Osakonnad“ (rida jäeti välja).`);
     }

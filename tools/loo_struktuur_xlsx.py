@@ -54,6 +54,21 @@ def read_table(ws):
 src = load_workbook(SRC, data_only=True)   # valemite asemel nende väärtused (nt automaatne ID)
 S = {ws.title.strip().lower(): read_table(ws) for ws in src.worksheets if ws.title.strip().lower() != 'juhend'}
 
+# Osakonnal on lühinimi (püsiv, Struktuuri lehe rippmenüüs) ja pealkiri (lehel nähtav, muudetav).
+# Vanemas failis oli ainult "Nimi": lühinimi tuletatakse ja Struktuuri lehe osakonnad viiakse lühinimele.
+VANAD_LUHINIMED = {'juhtkond': 'Juhtkond', 'finants': 'Finants', 'kvaliteet': 'Kvaliteet', 'muuk': 'Müük',
+                   'personal': 'Personal', 'tootmine': 'Tootmine', 'turundus': 'Turundus'}
+to_short = {}
+for d in S['osakonnad']:
+    d['pealkiri'] = d.get('pealkiri') or d.get('nimi', '')
+    if not str(d.get('lühinimi', '')).strip():
+        d['lühinimi'] = VANAD_LUHINIMED.get(str(d.get('id', '')).lower(), d['pealkiri'])
+    for k in (d['pealkiri'], d['lühinimi']):
+        if str(k).strip():
+            to_short[str(k).strip().lower()] = d['lühinimi']
+for row in S['struktuur']:
+    row['osakond'] = to_short.get(str(row.get('osakond', '')).strip().lower(), row.get('osakond', ''))
+
 wb = Workbook()
 # NB! Exceli lehekaitses tähendab True "keelatud". Lubatud on ainult valgete lahtrite muutmine,
 # reakõrguse muutmine ja filtreerimine. Ridu lisada/kustutada ja sortida ei saa: kontrollvalemid ja
@@ -118,14 +133,16 @@ guide = [
     ('Veerud lehel „Struktuur“', 'h'),
     ('Ülemus – vali rippmenüüst ülemuse ametikoha kood (nt muugijuht). Kõrvalveerus „Ülemus on“ näed kohe ametit ja nime. Ainult tegevjuhil on tühi.', None),
     ('     Kood on ametikoha püsiv tunnus (peidetud veerus). Kui ülemuse nimi või amet muutub, jäävad alluvad ikka õige inimese alla. Uuele ametikohale tekib kood ise (nt koht-63).', None),
-    ('Osakond – rippmenüü. Tegevjuht ja otse talle alluvad staabirollid (nt arendusjuht) on „Juhtkond“.', None),
+    ('Osakond – osakonna lühinimi rippmenüüst (nt Tootmine). Tegevjuht ja otse talle alluvad staabirollid (nt arendusjuht) on „Juhtkond“.', None),
+    ('Osakonna ümbernimetamine:  muuda lehel „Osakonnad“ veergu Pealkiri. Struktuuri lehel ei pea midagi muutma.', None),
     ('Amet – ametinimetus.  Nimi – inimene (grupirea puhul võib olla mitu nime komaga).  E-post – tööaadress.', None),
     ('Arv – grupirea inimeste arv (nt Kokk 2); üksikametikohal tühi.', None),
     ('Ameti märkus – näidatakse ameti järel sulgudes (nt kastipesu ja abitööd; teenusena muudab rea halliks).', None),
     ('Märkus – näidatakse nime järel sulgudes (nt vanemapuhkusel, vakantne).  Otsingusõnad – lisasõnad otsingu jaoks.', None),
     ('', None),
     ('Muud lehed', 'h'),
-    ('Osakonnad – osakondade järjekord, nimi ja värv. Uue osakonna jaoks täida tühjal real nimi ja värv.', None),
+    ('Osakonnad – osakondade järjekord, lühinimi, pealkiri ja värv. Pealkiri on see, mis lehel näha; seda võib igal ajal muuta.', None),
+    ('     Lühinimi on Struktuuri lehe rippmenüüs ja on lukus. Uue osakonna jaoks täida tühjal real lühinimi, pealkiri ja värv.', None),
     ('Lühendid – lühendid ja selgitused, mis kuvatakse lehel.  Igal lehel on veerg „Kontroll“; kõigi lehtede vead loetakse kokku lehe „Struktuur“ olekureal.', None),
     ('Töökeskkond – jaluse kontaktid. Roll vali rippmenüüst. E-post võib jääda tühjaks.  Seaded – päise tekst ja andmete seis (nt 01/2027).', None),
     ('', None),
@@ -264,27 +281,32 @@ N1 = SMALL + 1
 HEX = lambda c: f'AND(LEN({c})=7,LEFT({c},1)="#",ISNUMBER(HEX2DEC(MID({c},2,6))))'
 EMAIL_BAD = lambda c: f'AND({c}<>"",OR(ISERROR(FIND("@",{c})),ISNUMBER(FIND(" ",TRIM({c})))))'
 
-# Osakonnad: A Kontroll, B ID (lukus: lingid #osakond ja rida "juhtkond" ei tohi muutuda), C Nimi, D Värv
-wo = small_sheet('Osakonnad', [('ID', 14, False), ('Nimi', 36, True), ('Värv', 12, True)],
-                 S['osakonnad'], ['id', 'nimi', 'värv'], check=lambda r: (
-    f'IF(AND(TRIM(C{r})="",TRIM(D{r})=""),"",'
-    f'IF(TRIM(C{r})="","✖ Nimi puudub",'
-    f'IF(COUNTIF($C$2:$C${N1},C{r})>1,"✖ Nimi kordub",'
-    f'IF(NOT({HEX(f"D{r}")}),"✖ Vale värv",'
+# Osakonnad: A Kontroll, B ID (peidus, lukus: sellest tulevad lingid #osakond), C Lühinimi (Struktuuri lehe
+# rippmenüüs; olemasolevatel ridadel lukus), D Pealkiri (lehel nähtav, muudetav), E Värv
+wo = small_sheet('Osakonnad', [('ID', 14, False), ('Lühinimi', 16, True), ('Pealkiri', 36, True), ('Värv', 12, True)],
+                 S['osakonnad'], ['id', 'lühinimi', 'pealkiri', 'värv'], check=lambda r: (
+    f'IF(COUNTA(C{r}:E{r})=0,"",'
+    f'IF(TRIM(C{r})="","✖ Lisa lühinimi",'
+    f'IF(COUNTIF($C$2:$C${N1},C{r})>1,"✖ Kordub",'
+    f'IF(TRIM(D{r})="","✖ Lisa pealkiri",'
+    f'IF(NOT({HEX(f"E{r}")}),"✖ Vale värv",'
     f'IF(AND(B{r}<>"juhtkond",COUNTIF(Struktuur!${E}${FIRST}:${E}${LAST},C{r})=0),"✔ Tühi",'
-    f'"✔")))))'))
-wo.column_dimensions['B'].hidden = True   # ID: lukus ja peidus, uuele osakonnale tekib see nime järgi
+    f'"✔"))))))'))
+wo.column_dimensions['B'].hidden = True   # ID: lukus ja peidus, uuele osakonnale tekib see lühinime järgi
 for n, row in enumerate(S['osakonnad']):
     col = str(row.get('värv', '')).lstrip('#')
     if len(col) == 6:
-        wo.cell(2 + n, 4).fill = PatternFill('solid', fgColor=col); wo.cell(2 + n, 4).font = Font(color='FFFFFF', bold=True)
-    if str(row.get('id', '')).lower() == 'juhtkond':   # juhtkonna nimi on lukus, muuta saab ainult värvi
-        wo.cell(2 + n, 3).protection = LOCK; wo.cell(2 + n, 3).fill = P_LOCK; wo.cell(2 + n, 3).font = F_LOCK
-dv(wo, f'D2:D{N1}', type='custom', formula1=HEX('D2'),
+        wo.cell(2 + n, 5).fill = PatternFill('solid', fgColor=col); wo.cell(2 + n, 5).font = Font(color='FFFFFF', bold=True)
+    locked = [3] + ([4] if str(row.get('id', '')).lower() == 'juhtkond' else [])   # juhtkonnal saab muuta ainult värvi
+    for c in locked:
+        wo.cell(2 + n, c).protection = LOCK; wo.cell(2 + n, c).fill = P_LOCK; wo.cell(2 + n, c).font = F_LOCK
+dv(wo, f'E2:E{N1}', type='custom', formula1=HEX('E2'),
    promptTitle='Värv', prompt='Värvikood kujul #RRGGBB, nt #3B82F6.', errorTitle='Vigane värv', error='Kirjuta värv kujul #RRGGBB, nt #3B82F6.')
 dv(wo, f'C2:C{N1}', type='custom', formula1=f'COUNTIF($C$2:$C${N1},C2)=1',
-   promptTitle='Osakonna nimi', prompt='Kui muudad nime, vali lehel „Struktuur“ selle osakonna ridadele uus nimi (need muutuvad punaseks).',
-   errorTitle='Sama nimi', error='Selline osakond on juba olemas.')
+   promptTitle='Lühinimi', prompt='Lühike nimi Struktuuri lehe rippmenüü jaoks, nt Logistika. Hiljem seda muuta ei saa.',
+   errorTitle='Sama lühinimi', error='Selline osakond on juba olemas.')
+dv(wo, f'D2:D{N1}', type='textLength', operator='lessThanOrEqual', formula1='60',
+   promptTitle='Pealkiri', prompt='Osakonna nimi lehel, nt Logistikaosakond. Võid seda igal ajal muuta.')
 
 small_sheet('Lühendid', [('Lühend', 12, True), ('Selgitus', 50, True)], S['lühendid'], ['lühend', 'selgitus'], check=lambda r: (
     f'IF(AND(TRIM(B{r})="",TRIM(C{r})=""),"",'
