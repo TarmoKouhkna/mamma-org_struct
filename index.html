@@ -797,6 +797,8 @@ function buildModel(sheets) {
       if (color) staffColor = color;
       return;
     }
+    // Pealkiri ja värv tühjendatud = osakond eemaldatud (lühinimi on Excelis lukus ja jääb alles).
+    if (d['lühinimi'] !== undefined && !d['pealkiri'] && !d['värv']) return;
     if (!short && !title) { if (d['värv']) errors.push(`Osakonnad, rida ${d._row}: nimi puudub.`); return; }
     const id = (d['id'] || short || title).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const dept = { id, name: title || short, key: (short || title).toLowerCase(), color: color || '#726E7B', rows: [] };
