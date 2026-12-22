@@ -790,7 +790,7 @@ function buildModel(sheets) {
       if (color) staffColor = color;
       return;
     }
-    if (!d['nimi']) { errors.push(`Osakonnad, rida ${d._row}: nimi puudub.`); return; }
+    if (!d['nimi']) { if (d['värv']) errors.push(`Osakonnad, rida ${d._row}: nimi puudub.`); return; }
     const id = (d['id'] || d['nimi']).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     depts.push({ id, name: d['nimi'], key: d['nimi'].toLowerCase(), color: color || '#726E7B', rows: [] });
   });
