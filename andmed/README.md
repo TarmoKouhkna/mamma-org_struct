@@ -15,7 +15,7 @@ Excelis saab muuta ainult valgeid lahtreid. Ridu lisada, kustutada ega sortida e
 
 | Veerg | Sisu |
 |---|---|
-| ID | ametikoha püsiv kood; tekib uuel real ise (`koht-<rea number>`) ja on lukus |
+| ID | ametikoha püsiv kood; peidus ja lukus, tekib uuel real ise (`koht-<rea number>`) |
 | Ülemus | ülemuse ametikoha ID; tegevjuhil tühi |
 | Osakond | osakonna nimi lehelt „Osakonnad“; tegevjuht ja staabirollid: „Juhtkond“ |
 | Amet | ametinimetus |
