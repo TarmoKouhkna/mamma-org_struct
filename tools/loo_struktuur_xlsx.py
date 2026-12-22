@@ -32,24 +32,36 @@ P_OK = PatternFill('solid', fgColor='DCF2E6'); F_OK = Font(color='166534', bold=
 UNLOCK = Protection(locked=False); LOCK = Protection(locked=True)
 
 
+IGNORE = ('kontroll', 'ülemus on', 'id')
+HEAD_ROW = {}
+
+
 def read_table(ws):
     rows = [[c for c in r] for r in ws.iter_rows(values_only=True)]
     h = next(i for i, r in enumerate(rows) if sum(1 for c in r if c not in (None, '')) >= 2)
     head = [str(c or '').strip().lower() for c in rows[h]]
+    HEAD_ROW[ws.title.strip().lower()] = h + 1
     out = []
-    for r in rows[h + 1:]:
+    for n, r in enumerate(rows[h + 1:]):
         d = {k: ('' if v is None else v) for k, v in zip(head, r)}
-        if any(str(d.get(k, '')).strip() for k in head if k not in ('kontroll', 'ülemus on')):
+        d['_pos'] = n   # rea asukoht päise all: automaatne ID ("koht-<rida>") sõltub sellest
+        # Rida, kus on alles ainult ID (sisu tühjendatud), loetakse tühjaks.
+        if any(str(d.get(k, '')).strip() for k in head if k not in IGNORE):
             out.append(d)
     return out
 
 
-src = load_workbook(SRC)
+src = load_workbook(SRC, data_only=True)   # valemite asemel nende väärtused (nt automaatne ID)
 S = {ws.title.strip().lower(): read_table(ws) for ws in src.worksheets if ws.title.strip().lower() != 'juhend'}
 
 wb = Workbook()
-protect_kw = dict(sheet=True, formatColumns=False, formatRows=False, insertRows=False, deleteRows=False,
-                  selectLockedCells=False, selectUnlockedCells=False, sort=False, autoFilter=True)
+# NB! Exceli lehekaitses tähendab True "keelatud". Lubatud on ainult valgete lahtrite muutmine,
+# reakõrguse muutmine ja filtreerimine. Ridu lisada/kustutada ja sortida ei saa: kontrollvalemid ja
+# automaatsed ID-d sõltuvad rea asukohast.
+protect_kw = dict(sheet=True, formatCells=True, formatColumns=True, formatRows=False, insertColumns=True,
+                  insertRows=True, insertHyperlinks=True, deleteColumns=True, deleteRows=True, sort=True,
+                  autoFilter=False, pivotTables=True, objects=True, scenarios=True,
+                  selectLockedCells=False, selectUnlockedCells=False)
 
 
 def protect(ws):
@@ -97,14 +109,14 @@ guide = [
     ('Ametinimetus muutub:  paranda veerus „Amet“.', None),
     ('Inimene jääb vanemapuhkusele:  kirjuta veergu „Märkus“ sõna vanemapuhkusel. Tagasi tulles kustuta.', None),
     ('Koht jääb vabaks:  kustuta nimi ja e-post, kirjuta „Märkus“ veergu vakantne.', None),
-    ('Uus ametikoht:  täida esimene tühi rida tabeli lõpus. ID – lühike unikaalne kood (nt ostuassistent);', None),
-    ('     Ülemus – vali rippmenüüst; Osakond – vali rippmenüüst; Amet; Nimi; E-post. Ülemuse all näidatakse uut kohta viimasena.', None),
+    ('Uus ametikoht:  täida esimene tühi rida tabeli lõpus: Ülemus ja Osakond rippmenüüst, siis Amet, Nimi ja E-post.', None),
+    ('     ID tekib ise. Ülemuse all näidatakse uut kohta viimasena.', None),
     ('Ametikoht kaob:  vali selle rea valged lahtrid ja vajuta Delete (rida jääb tühjaks ja lehel seda ei näidata).', None),
     ('     Kui sellele kohale allus keegi, muutub nende rida punaseks – vali neile uus ülemus.', None),
     ('Keegi liigub teise juhi alla:  vali tema real uus Ülemus rippmenüüst.', None),
     ('', None),
     ('Veerud lehel „Struktuur“', 'h'),
-    ('ID – ametikoha püsiv kood. Ära muuda olemasolevaid ID-sid: teised read viitavad neile.', None),
+    ('ID – ametikoha püsiv kood, tekib ise ja on lukus. Selle kaudu on alluvad ülemusega seotud: kui ülemuse nimi või amet muutub, jäävad alluvad õige inimese alla.', None),
     ('Ülemus – ülemuse ametikoha ID (rippmenüü). Ainult tegevjuhil on tühi.', None),
     ('Osakond – rippmenüü. Tegevjuht ja otse talle alluvad staabirollid (nt arendusjuht) on „Juhtkond“.', None),
     ('Amet – ametinimetus.  Nimi – inimene (grupirea puhul võib olla mitu nime komaga).  E-post – tööaadress.', None),
@@ -113,7 +125,7 @@ guide = [
     ('Märkus – näidatakse nime järel sulgudes (nt vanemapuhkusel, vakantne).  Otsingusõnad – lisasõnad otsingu jaoks.', None),
     ('', None),
     ('Muud lehed', 'h'),
-    ('Osakonnad – osakondade järjekord, nimi ja värv. ID on lukus (sellest tulevad osakonna lingid). Uue osakonna jaoks täida tühjal real nimi ja värv.', None),
+    ('Osakonnad – osakondade järjekord, nimi ja värv. Uue osakonna jaoks täida tühjal real nimi ja värv.', None),
     ('Lühendid – lühendid ja selgitused, mis kuvatakse lehel.  Igal lehel on veerg „Kontroll“; kõigi lehtede vead loetakse kokku lehe „Struktuur“ olekureal.', None),
     ('Töökeskkond – jaluse kontaktid. Roll vali rippmenüüst. E-post võib jääda tühjaks.  Seaded – päise tekst ja andmete seis (nt 01/2027).', None),
     ('', None),
@@ -130,7 +142,7 @@ protect(wj)
 
 # ── Struktuur ──
 ws = wb.create_sheet('Struktuur')
-cols = [('Kontroll', 26, False), ('ID', 26, True), ('Ülemus', 26, True), ('Ülemus on', 34, False),
+cols = [('Kontroll', 18, False), ('ID', 20, False), ('Ülemus', 26, True), ('Ülemus on', 34, False),
         ('Osakond', 30, True), ('Amet', 32, True), ('Nimi', 26, True), ('E-post', 30, True), ('Arv', 7, True),
         ('Ameti märkus', 22, True), ('Märkus', 18, True), ('Otsingusõnad', 26, True)]
 COL = {name: chr(65 + i) for i, (name, _, _) in enumerate(cols)}
@@ -139,11 +151,14 @@ style_body(ws, FIRST, LAST, cols)
 
 A, B, E, F, G, H, I = COL['ID'], COL['Ülemus'], COL['Osakond'], COL['Amet'], COL['Nimi'], COL['E-post'], COL['Arv']
 ID_RNG = f'${A}${FIRST}:${A}${LAST}'
-DATA = lambda r: f'{A}{r}:{B}{r},{E}{r}:{COL["Otsingusõnad"]}{r}'
+DATA = lambda r: f'{B}{r},{E}{r}:{COL["Otsingusõnad"]}{r}'   # täidetavad veerud, ilma ID-ta
+AMET_RNG = f'${F}${FIRST}:${F}${LAST}'
+# Sama paigutusega lähtefaili read jäävad oma kohale, et automaatsed ID-d (koht-<rida>) ei korduks.
+S_POS = HEAD_ROW.get('struktuur') == HDR
 key = {'ID': 'id', 'Ülemus': 'ülemus', 'Osakond': 'osakond', 'Amet': 'amet', 'Nimi': 'nimi', 'E-post': 'e-post',
        'Arv': 'arv', 'Ameti märkus': 'ameti märkus', 'Märkus': 'märkus', 'Otsingusõnad': 'otsingusõnad'}
 for n, row in enumerate(S['struktuur']):
-    r = FIRST + n
+    r = FIRST + (row['_pos'] if S_POS else n)
     for name, k in key.items():
         v = row.get(k, '')
         if name == 'Arv' and str(v).strip():
@@ -155,19 +170,21 @@ for r in range(FIRST, LAST + 1):
     filled = f'COUNTA({DATA(r)})>0'
     ws[f'{COL["Kontroll"]}{r}'] = (
         f'=IF(NOT({filled}),"",'
-        f'IF(TRIM({a})="","✖ ID puudub",'
-        f'IF(COUNTIF({ID_RNG},{a})>1,"✖ Sama ID on mitu korda",'
-        f'IF(ISNUMBER(FIND(" ",TRIM({a}))),"✖ ID-s ei tohi olla tühikut",'
+        f'IF(COUNTIF({ID_RNG},{a})>1,"✖ ID kordub",'
         f'IF(AND(TRIM({b})="",{e}<>"Juhtkond"),"✖ Vali ülemus",'
-        f'IF(AND(TRIM({b})<>"",COUNTIF({ID_RNG},{b})=0),"✖ Sellist ülemust pole",'
-        f'IF(AND({b}<>"",{b}={a}),"✖ Ei saa olla iseenda ülemus",'
+        f'IF(AND(TRIM({b})<>"",COUNTIFS({ID_RNG},{b},{AMET_RNG},"<>")=0),"✖ Ülemust pole",'
+        f'IF(AND({b}<>"",{b}={a}),"✖ Ülemus on ise",'
         f'IF(COUNTIF(Osakonnad!$C$2:$C${SMALL + 1},{e})=0,"✖ Vali osakond",'
         f'IF(TRIM({f})="","✖ Amet puudub",'
-        f'IF(AND({h}<>"",OR(ISERROR(FIND("@",{h})),ISNUMBER(FIND(" ",TRIM({h}))))),"✖ Vigane e-post",'
-        f'IF(AND({i}<>"",NOT(ISNUMBER({i}))),"✖ Arv peab olema number",'
-        f'"✔")))))))))))')
+        f'IF(AND({h}<>"",OR(ISERROR(FIND("@",{h})),ISNUMBER(FIND(" ",TRIM({h}))))),"✖ Vale e-post",'
+        f'IF(AND({i}<>"",NOT(ISNUMBER({i}))),"✖ Arv pole number",'
+        f'"✔")))))))))')
+    if ws[a].value in (None, ''):
+        # Uuel real tekib ID ise, kui reale midagi kirjutatakse. Read ei liigu (lisada/kustutada ei saa),
+        # seega jääb ID püsivaks.
+        ws[a] = f'=IF(COUNTA({DATA(r)})=0,"","koht-"&ROW())'
     ws[f'{COL["Ülemus on"]}{r}'] = (
-        f'=IF(TRIM({b})="","",IFERROR(INDEX(${F}${FIRST}:${F}${LAST},MATCH({b},{ID_RNG},0))'
+        f'=IF(TRIM({b})="","",IFERROR(IF(INDEX(${F}${FIRST}:${F}${LAST},MATCH({b},{ID_RNG},0))="","?",INDEX(${F}${FIRST}:${F}${LAST},MATCH({b},{ID_RNG},0)))'
         f'&IF(INDEX(${G}${FIRST}:${G}${LAST},MATCH({b},{ID_RNG},0))="",""," – "&INDEX(${G}${FIRST}:${G}${LAST},MATCH({b},{ID_RNG},0))),"?"))')
 
 K = COL['Kontroll']
@@ -175,7 +192,7 @@ KR = f'{K}{FIRST}:{K}{LAST}'
 ws.merge_cells(f'A1:{COL["Otsingusõnad"]}1'); ws.merge_cells(f'A2:{COL["Otsingusõnad"]}2')
 ws['A1'] = 'Organisatsiooni struktuur · muuda ainult valgeid lahtreid · juhend on lehel „Juhend“'
 ws['A1'].font = Font(bold=True, size=13)
-roots = f'SUMPRODUCT((LEN(TRIM({B}{FIRST}:{B}{LAST}))=0)*(LEN(TRIM({A}{FIRST}:{A}{LAST}))>0))'
+roots = f'SUMPRODUCT((LEN(TRIM({B}{FIRST}:{B}{LAST}))=0)*(LEN(TRIM({F}{FIRST}:{F}{LAST}))>0))'
 SR = f'$A$2:$A${SMALL + 1}'
 cnt = {'Struktuur': f'COUNTIF({KR},"✖*")', 'Osakonnad': f'COUNTIF(Osakonnad!{SR},"✖*")',
        'Lühendid': f'COUNTIF(Lühendid!{SR},"✖*")', 'Töökeskkond': f'COUNTIF(Töökeskkond!{SR},"✖*")'}
@@ -203,15 +220,11 @@ def dv(sheet, rng, **kw):
     sheet.add_data_validation(v); v.add(rng)
 
 dv(ws, f'{B}{FIRST}:{B}{LAST}', type='list', formula1=f'={ID_RNG}',
-   promptTitle='Ülemus', prompt='Vali rippmenüüst ülemuse ID. Kõrval veerus näed, kes see on.',
+   promptTitle='Ülemus', prompt='Vali rippmenüüst ülemuse ID. Kõrvalveerus „Ülemus on“ näed, kes see on.',
    errorTitle='Sellist ülemust pole', error='Vali ülemus rippmenüüst (ID veerust B).')
 dv(ws, f'{E}{FIRST}:{E}{LAST}', type='list', formula1=f'=Osakonnad!$C$2:$C${SMALL + 1}',
    promptTitle='Osakond', prompt='Vali osakond rippmenüüst.',
    errorTitle='Tundmatu osakond', error='Vali osakond rippmenüüst. Uue osakonna saab lisada lehel „Osakonnad“.')
-dv(ws, f'{A}{FIRST}:{A}{LAST}', type='custom',
-   formula1=f'AND(COUNTIF({ID_RNG},{A}{FIRST})=1,ISERROR(FIND(" ",{A}{FIRST})))',
-   promptTitle='ID', prompt='Lühike unikaalne kood ilma tühikuteta, nt ostuassistent. Olemasolevaid ID-sid ära muuda.',
-   errorTitle='Vigane ID', error='ID peab olema unikaalne ja ilma tühikuteta.')
 dv(ws, f'{H}{FIRST}:{H}{LAST}', type='custom',
    formula1=f'AND(ISNUMBER(FIND("@",{H}{FIRST})),ISERROR(FIND(" ",{H}{FIRST})))',
    promptTitle='E-post', prompt='Tööaadress, nt eesnimi.perenimi@saarioinen.ee. Võib jääda tühjaks.',
@@ -227,7 +240,7 @@ protect(ws)
 # ── väikesed lehed: veerg A "Kontroll" (lukus valem), seejärel andmeveerud ──
 def small_sheet(title, cols, data, keys, check=None):
     if check:
-        cols = [('Kontroll', 26, False)] + cols
+        cols = [('Kontroll', 18, False)] + cols
     w = wb.create_sheet(title)
     header(w, 1, cols)
     style_body(w, 2, SMALL + 1, cols)
@@ -255,10 +268,11 @@ wo = small_sheet('Osakonnad', [('ID', 14, False), ('Nimi', 36, True), ('Värv', 
                  S['osakonnad'], ['id', 'nimi', 'värv'], check=lambda r: (
     f'IF(AND(TRIM(C{r})="",TRIM(D{r})=""),"",'
     f'IF(TRIM(C{r})="","✖ Nimi puudub",'
-    f'IF(COUNTIF($C$2:$C${N1},C{r})>1,"✖ Sama nimi mitu korda",'
-    f'IF(NOT({HEX(f"D{r}")}),"✖ Värv kujul #RRGGBB",'
-    f'IF(AND(B{r}<>"juhtkond",COUNTIF(Struktuur!${E}${FIRST}:${E}${LAST},C{r})=0),"✔ Tühi osakond, lehel ei näidata",'
+    f'IF(COUNTIF($C$2:$C${N1},C{r})>1,"✖ Nimi kordub",'
+    f'IF(NOT({HEX(f"D{r}")}),"✖ Vale värv",'
+    f'IF(AND(B{r}<>"juhtkond",COUNTIF(Struktuur!${E}${FIRST}:${E}${LAST},C{r})=0),"✔ Tühi, ei näidata",'
     f'"✔")))))'))
+wo.column_dimensions['B'].hidden = True   # ID: lukus ja peidus, uuele osakonnale tekib see nime järgi
 for n, row in enumerate(S['osakonnad']):
     col = str(row.get('värv', '')).lstrip('#')
     if len(col) == 6:
@@ -275,16 +289,16 @@ small_sheet('Lühendid', [('Lühend', 12, True), ('Selgitus', 50, True)], S['lü
     f'IF(AND(TRIM(B{r})="",TRIM(C{r})=""),"",'
     f'IF(TRIM(B{r})="","✖ Lühend puudub",'
     f'IF(TRIM(C{r})="","✖ Selgitus puudub",'
-    f'IF(COUNTIF($B$2:$B${N1},B{r})>1,"✖ Sama lühend mitu korda","✔"))))'))
+    f'IF(COUNTIF($B$2:$B${N1},B{r})>1,"✖ Lühend kordub","✔"))))'))
 
 roles = list(dict.fromkeys(str(x['roll']).strip() for x in S['töökeskkond'] if str(x.get('roll', '')).strip()))
 ROLE_LIST = '{' + ','.join(f'"{x}"' for x in roles) + '}'
 wt = small_sheet('Töökeskkond', [('Roll', 28, True), ('Nimi', 26, True), ('E-post', 32, True)],
                  S['töökeskkond'], ['roll', 'nimi', 'e-post'], check=lambda r: (
     f'IF(COUNTA(B{r}:D{r})=0,"",'
-    f'IF(ISNA(MATCH(TRIM(B{r}),{ROLE_LIST},0)),"✖ Vali roll rippmenüüst",'
+    f'IF(ISNA(MATCH(TRIM(B{r}),{ROLE_LIST},0)),"✖ Vali roll",'
     f'IF(TRIM(C{r})="","✖ Nimi puudub",'
-    f'IF({EMAIL_BAD(f"D{r}")},"✖ Vigane e-post","✔"))))'))
+    f'IF({EMAIL_BAD(f"D{r}")},"✖ Vale e-post","✔"))))'))
 dv(wt, f'B2:B{N1}', type='list', formula1='"' + ','.join(roles) + '"',
    promptTitle='Roll', prompt='Vali rippmenüüst. Sama rolliga inimesed näidatakse jaluses ühes reas.',
    errorTitle='Tundmatu roll', error='Vali roll rippmenüüst.')
