@@ -740,8 +740,9 @@ async function readWorkbook(buf) {
 
 // Leht objektideks: esimene rida on päis; tühjad read jäetakse vahele.
 // Päiseks on esimene rida, kus on vähemalt kaks täidetud lahtrit (selle kohal võib olla pealkiri ja olekurida).
-// Veerud „Kontroll“ ja „Ülemus on“ on Exceli abivalemid, neid lehel ei kasutata.
-const HELPER_COLS = new Set(['kontroll', 'ülemus on']);
+// Veerud „Kontroll“ ja „Ülemus on“ on Exceli abivalemid, neid lehel ei kasutata. Rida, kus on alles ainult ID
+// (sisu on tühjendatud, ID on Excelis lukus), loetakse tühjaks.
+const HELPER_COLS = new Set(['kontroll', 'ülemus on', 'id']);
 function table(rows) {
   let h = 0;
   while (h < rows.length && (rows[h] || []).filter(c => String(c ?? '').trim()).length < 2) h++;
@@ -822,7 +823,7 @@ function buildModel(sheets) {
 
   people.forEach(p => {
     if (!p.boss) return;
-    if (!byId.has(p.boss)) { errors.push(`Struktuur, rida ${p.row}: ülemust „${p.boss}“ pole veerus ID (rida jäeti välja).`); p.orphan = true; return; }
+    if (!byId.has(p.boss)) { errors.push(`Struktuur, rida ${p.row}: ülemuse rida „${p.boss}“ puudub või on tühi (rida jäeti välja).`); p.orphan = true; return; }
     // Tsükli kontroll: ülemuste ahel peab jõudma tegevjuhini.
     const seen = new Set([p.id]);
     for (let q = byId.get(p.boss); q; q = q.boss ? byId.get(q.boss) : null) {

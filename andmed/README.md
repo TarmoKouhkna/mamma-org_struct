@@ -9,13 +9,13 @@ Organisatsiooni struktuuri leht ehitatakse failist **`struktuur.xlsx`**. Koodi m
 3. Ava GitHubis see kaust, vali **Add file → Upload files**, lohista fail sisse (nimi peab olema täpselt `struktuur.xlsx`) ja vajuta **Commit changes**.
 4. Leht uueneb mõne minuti pärast. Kui vana seis jääb ette, värskenda lehte.
 
-Excelis saab muuta ainult valgeid lahtreid. Lehtede kaitse ja kontrollvalemid on tehtud skriptiga `tools/loo_struktuur_xlsx.py`. Kui lehe kaitse on vaja maha võtta (nt veeru lisamiseks), käivita skript uuesti: see võtab andmed olemasolevast failist ja ehitab kaitse ja kontrollid uuesti.
+Excelis saab muuta ainult valgeid lahtreid. Ridu lisada, kustutada ega sortida ei saa (filtreerida saab): uus ametikoht läheb esimesele tühjale reale, kaotatud ametikoha rea sisu tühjendatakse. Lehtede kaitse ja kontrollvalemid on tehtud skriptiga `tools/loo_struktuur_xlsx.py`. Kui lehe kaitse on vaja maha võtta (nt veeru lisamiseks), käivita skript uuesti: see võtab andmed olemasolevast failist ja ehitab kaitse ja kontrollid uuesti.
 
 ## Lühidalt veergudest (leht „Struktuur“)
 
 | Veerg | Sisu |
 |---|---|
-| ID | ametikoha püsiv kood, unikaalne (nt `finantsjuht`, `mehaanik-2`) |
+| ID | ametikoha püsiv kood; tekib uuel real ise (`koht-<rea number>`) ja on lukus |
 | Ülemus | ülemuse ametikoha ID; tegevjuhil tühi |
 | Osakond | osakonna nimi lehelt „Osakonnad“; tegevjuht ja staabirollid: „Juhtkond“ |
 | Amet | ametinimetus |
