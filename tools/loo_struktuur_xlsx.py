@@ -130,7 +130,7 @@ protect(wj)
 
 # ── Struktuur ──
 ws = wb.create_sheet('Struktuur')
-cols = [('Kontroll', 26, False), ('ID', 26, True), ('Ülemus', 26, True), ('Ülemus on', 34, False),
+cols = [('Kontroll', 18, False), ('ID', 26, True), ('Ülemus', 26, True), ('Ülemus on', 34, False),
         ('Osakond', 30, True), ('Amet', 32, True), ('Nimi', 26, True), ('E-post', 30, True), ('Arv', 7, True),
         ('Ameti märkus', 22, True), ('Märkus', 18, True), ('Otsingusõnad', 26, True)]
 COL = {name: chr(65 + i) for i, (name, _, _) in enumerate(cols)}
@@ -156,15 +156,15 @@ for r in range(FIRST, LAST + 1):
     ws[f'{COL["Kontroll"]}{r}'] = (
         f'=IF(NOT({filled}),"",'
         f'IF(TRIM({a})="","✖ ID puudub",'
-        f'IF(COUNTIF({ID_RNG},{a})>1,"✖ Sama ID on mitu korda",'
-        f'IF(ISNUMBER(FIND(" ",TRIM({a}))),"✖ ID-s ei tohi olla tühikut",'
+        f'IF(COUNTIF({ID_RNG},{a})>1,"✖ ID kordub",'
+        f'IF(ISNUMBER(FIND(" ",TRIM({a}))),"✖ Tühik ID-s",'
         f'IF(AND(TRIM({b})="",{e}<>"Juhtkond"),"✖ Vali ülemus",'
-        f'IF(AND(TRIM({b})<>"",COUNTIF({ID_RNG},{b})=0),"✖ Sellist ülemust pole",'
-        f'IF(AND({b}<>"",{b}={a}),"✖ Ei saa olla iseenda ülemus",'
+        f'IF(AND(TRIM({b})<>"",COUNTIF({ID_RNG},{b})=0),"✖ Ülemust pole",'
+        f'IF(AND({b}<>"",{b}={a}),"✖ Ülemus on ise",'
         f'IF(COUNTIF(Osakonnad!$C$2:$C${SMALL + 1},{e})=0,"✖ Vali osakond",'
         f'IF(TRIM({f})="","✖ Amet puudub",'
-        f'IF(AND({h}<>"",OR(ISERROR(FIND("@",{h})),ISNUMBER(FIND(" ",TRIM({h}))))),"✖ Vigane e-post",'
-        f'IF(AND({i}<>"",NOT(ISNUMBER({i}))),"✖ Arv peab olema number",'
+        f'IF(AND({h}<>"",OR(ISERROR(FIND("@",{h})),ISNUMBER(FIND(" ",TRIM({h}))))),"✖ Vale e-post",'
+        f'IF(AND({i}<>"",NOT(ISNUMBER({i}))),"✖ Arv pole number",'
         f'"✔")))))))))))')
     ws[f'{COL["Ülemus on"]}{r}'] = (
         f'=IF(TRIM({b})="","",IFERROR(INDEX(${F}${FIRST}:${F}${LAST},MATCH({b},{ID_RNG},0))'
@@ -227,7 +227,7 @@ protect(ws)
 # ── väikesed lehed: veerg A "Kontroll" (lukus valem), seejärel andmeveerud ──
 def small_sheet(title, cols, data, keys, check=None):
     if check:
-        cols = [('Kontroll', 26, False)] + cols
+        cols = [('Kontroll', 18, False)] + cols
     w = wb.create_sheet(title)
     header(w, 1, cols)
     style_body(w, 2, SMALL + 1, cols)
@@ -255,9 +255,9 @@ wo = small_sheet('Osakonnad', [('ID', 14, False), ('Nimi', 36, True), ('Värv', 
                  S['osakonnad'], ['id', 'nimi', 'värv'], check=lambda r: (
     f'IF(AND(TRIM(C{r})="",TRIM(D{r})=""),"",'
     f'IF(TRIM(C{r})="","✖ Nimi puudub",'
-    f'IF(COUNTIF($C$2:$C${N1},C{r})>1,"✖ Sama nimi mitu korda",'
-    f'IF(NOT({HEX(f"D{r}")}),"✖ Värv kujul #RRGGBB",'
-    f'IF(AND(B{r}<>"juhtkond",COUNTIF(Struktuur!${E}${FIRST}:${E}${LAST},C{r})=0),"✔ Tühi osakond, lehel ei näidata",'
+    f'IF(COUNTIF($C$2:$C${N1},C{r})>1,"✖ Nimi kordub",'
+    f'IF(NOT({HEX(f"D{r}")}),"✖ Vale värv",'
+    f'IF(AND(B{r}<>"juhtkond",COUNTIF(Struktuur!${E}${FIRST}:${E}${LAST},C{r})=0),"✔ Tühi, ei näidata",'
     f'"✔")))))'))
 for n, row in enumerate(S['osakonnad']):
     col = str(row.get('värv', '')).lstrip('#')
@@ -275,16 +275,16 @@ small_sheet('Lühendid', [('Lühend', 12, True), ('Selgitus', 50, True)], S['lü
     f'IF(AND(TRIM(B{r})="",TRIM(C{r})=""),"",'
     f'IF(TRIM(B{r})="","✖ Lühend puudub",'
     f'IF(TRIM(C{r})="","✖ Selgitus puudub",'
-    f'IF(COUNTIF($B$2:$B${N1},B{r})>1,"✖ Sama lühend mitu korda","✔"))))'))
+    f'IF(COUNTIF($B$2:$B${N1},B{r})>1,"✖ Lühend kordub","✔"))))'))
 
 roles = list(dict.fromkeys(str(x['roll']).strip() for x in S['töökeskkond'] if str(x.get('roll', '')).strip()))
 ROLE_LIST = '{' + ','.join(f'"{x}"' for x in roles) + '}'
 wt = small_sheet('Töökeskkond', [('Roll', 28, True), ('Nimi', 26, True), ('E-post', 32, True)],
                  S['töökeskkond'], ['roll', 'nimi', 'e-post'], check=lambda r: (
     f'IF(COUNTA(B{r}:D{r})=0,"",'
-    f'IF(ISNA(MATCH(TRIM(B{r}),{ROLE_LIST},0)),"✖ Vali roll rippmenüüst",'
+    f'IF(ISNA(MATCH(TRIM(B{r}),{ROLE_LIST},0)),"✖ Vali roll",'
     f'IF(TRIM(C{r})="","✖ Nimi puudub",'
-    f'IF({EMAIL_BAD(f"D{r}")},"✖ Vigane e-post","✔"))))'))
+    f'IF({EMAIL_BAD(f"D{r}")},"✖ Vale e-post","✔"))))'))
 dv(wt, f'B2:B{N1}', type='list', formula1='"' + ','.join(roles) + '"',
    promptTitle='Roll', prompt='Vali rippmenüüst. Sama rolliga inimesed näidatakse jaluses ühes reas.',
    errorTitle='Tundmatu roll', error='Vali roll rippmenüüst.')
