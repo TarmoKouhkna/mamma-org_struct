@@ -12,6 +12,31 @@ function matches(haystack, tokens) {
   return tokens.every(t => words.some(w => w.startsWith(t) || (t.length >= 4 && w.indexOf(t, 3) !== -1)));
 }
 
+// Andmefaili asukoht GitHubis.
+const GH_OWNER = 'TarmoKouhkna', GH_REPO = 'mamma-org_struct', GH_BRANCH = 'main', GH_PATH = 'andmed/struktuur.xlsx';
+const GH_API = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`;
+
+// Avalik andmefail. Veebilehe koopia (copyUrl) võib GitHubi vahemälu tõttu olla kuni 10 minutit vana, seega küsitakse
+// fail kõigepealt otse hoidlast, kus see on värske umbes minutiga. Ilma sisselogimiseta lubab GitHub nii küsida 60 korda
+// tunnis ühe internetiühenduse kohta; kui piir on täis või vastust kiiresti ei tule, sobib koopia. Muudel aadressidel
+// (kohalik proovimine) kasutatakse ainult koopiat.
+async function fetchData(copyUrl) {
+  const copy = fetch(copyUrl, { cache: 'no-cache' });   // kohe teele, et hoidla ootamine lehte ei aeglustaks
+  copy.catch(() => {});
+  if (location.hostname === `${GH_OWNER.toLowerCase()}.github.io`) {
+    try {
+      const res = await fetch(`${GH_API}/contents/${GH_PATH}?ref=${GH_BRANCH}`, {
+        headers: { Accept: 'application/vnd.github.raw+json' }, referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(2500),
+      });
+      const buf = res.ok ? await res.arrayBuffer() : null;
+      if (buf && buf.byteLength > 4 && new DataView(buf).getUint32(0) === 0x504b0304) return buf;   // xlsx on zip-fail
+    } catch (e) { /* koopia on olemas */ }
+  }
+  const res = await copy;
+  if (!res.ok) throw new Error(`Faili ${GH_PATH} ei leitud (HTTP ${res.status}).`);
+  return res.arrayBuffer();
+}
+
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

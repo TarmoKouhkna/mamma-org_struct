@@ -8,7 +8,7 @@ Kõige lihtsam on teha muudatused toimetamislehel: <https://tarmokouhkna.github.
 
 1. Kolleeg avab toimetamislehe, muudab ja lohistab inimesi ning vajutab **Laadi fail alla**. Ta saadab faili Tarmole. Tema brauserist midagi avalikule lehele ei jõua.
 2. Tarmo avab saadud faili samal lehel („Ava fail, mille keegi sulle saatis“). Muudatuste loend näitab, mille poolest see avalikust lehest erineb, ja leht hoiatab, kui fail on tehtud vanema versiooni põhjal.
-3. Tarmo vajutab **Avalda**. Leht uueneb mõne minuti pärast. Oma muudatusi tehes saab Tarmo samamoodi kohe avaldada.
+3. Tarmo vajutab **Avalda**. Muudatus on avalikul lehel näha umbes minuti pärast, vahel võtab kuni 10 minutit. Oma muudatusi tehes saab Tarmo samamoodi kohe avaldada.
 
 Kui avalik seis on vahepeal muutunud, siis „Avalda“ midagi üle ei kirjuta, vaid näitab uut võrdlust.
 

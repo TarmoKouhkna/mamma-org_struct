@@ -692,17 +692,16 @@ function rebase(fresh) {
 
 function publishDone(n) {
   $('finish').innerHTML = `<h2 id="finish-title">${n === 1 ? 'Muudatus on avaldatud' : 'Muudatused on avaldatud'}</h2>` +
-    '<p id="live" role="status">Avalik leht uueneb paari minuti jooksul. Võid selle akna sulgeda, midagi rohkem teha pole vaja.</p>' +
+    '<p id="live" role="status">Avalikul lehel on see näha umbes minuti pärast, vahel võtab kuni 10 minutit. Võid selle akna sulgeda, midagi rohkem teha pole vaja.</p>' +
     '<div class="row"><a class="tb primary" href="../" target="_blank" rel="noopener">Ava avalik leht</a><button type="button" class="tb" data-act="finish-close">Sulge</button></div>';
   watchPublic(baseHash);
 }
 // Oota, kuni avalik leht näitab avaldatud seisu, ja anna siis teada.
 async function watchPublic(hash) {
-  for (let i = 0; i < 40 && hash === baseHash; i++) {
+  for (let i = 0; i < 80 && hash === baseHash; i++) {   // kuni 10 minutit; hoidlast küsib brauser uuesti kord minutis
     await new Promise(r => setTimeout(r, 8000));
     try {
-      const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok || stateHash(importState(await readWorkbook(await res.arrayBuffer())).state) !== hash) continue;
+      if (stateHash(importState(await readWorkbook(await fetchData(DATA_URL))).state) !== hash) continue;
       const live = $('live');
       if ($('finish').open && live) live.textContent = 'Valmis: muudatused on avalikul lehel näha.'; else toast('Muudatused on avalikul lehel näha');
       return;
@@ -771,15 +770,13 @@ $('file').addEventListener('change', async e => {
   }
 });
 
-// Võtmega võetakse seis otse põhiharust, sest pärast avaldamist jõuab see avalikule lehele alles mõne minuti pärast.
+// Võtmega võetakse seis põhiharust ilma vahemäluta: kohe pärast avaldamist võib avalik fail olla veel vana.
 let keyProblem = '';
 async function publicState() {
   if (canPublish()) {
     try { return (await publishedFile()).buf; } catch (err) { if (err.kind === 'key') keyProblem = err.message; }
   }
-  const res = await fetch(DATA_URL, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`andmefaili ei leitud (HTTP ${res.status}).`);
-  return res.arrayBuffer();
+  return fetchData(DATA_URL);
 }
 
 (async function init() {
