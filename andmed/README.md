@@ -4,10 +4,18 @@ Organisatsiooni struktuuri leht ehitatakse failist **`struktuur.xlsx`**. Koodi m
 
 ## Kuidas uuendada
 
-1. Kolleeg muudab Excelis faili `struktuur.xlsx` (juhend on faili esimesel lehel „Juhend“) ja saadab selle Tarmole.
-2. Enne üleslaadimist ava fail ja vaata lehe „Struktuur“ ülaosas olekurida: **roheline** tähendab, et fail on korras, **punane** näitab, mitu viga on. Veerg „Kontroll“ näitab iga rea juures, mis on valesti.
-3. Ava GitHubis see kaust, vali **Add file → Upload files**, lohista fail sisse (nimi peab olema täpselt `struktuur.xlsx`) ja vajuta **Commit changes**.
+Kõige lihtsam on teha muudatused toimetamislehel: <https://tarmokouhkna.github.io/mamma-org_struct/toimeta/>
+
+1. Kolleeg avab toimetamislehe, muudab ja lohistab inimesi ning vajutab **Laadi fail alla**. Ta saadab faili Tarmole. Leht ise midagi ei avalda.
+2. Tarmo avab saadud faili samal lehel („Ava fail, mille keegi sulle saatis“). Muudatuste loend näitab, mille poolest see avalikust lehest erineb, ja leht hoiatab, kui fail on tehtud vanema versiooni põhjal.
+3. Tarmo avab GitHubis selle kausta, valib **Add file → Upload files**, lohistab faili sisse (nimi peab olema täpselt `struktuur.xlsx`, mitte nt `struktuur (1).xlsx`) ja vajutab **Commit changes**.
 4. Leht uueneb mõne minuti pärast. Kui vana seis jääb ette, värskenda lehte.
+
+Korraga peaks muutma üks inimene: kui kaks inimest teevad oma faili sama versiooni põhjal, võtab teisena üles laaditud fail esimese muudatused tagasi.
+
+## Kui muudad otse Excelis
+
+Fail `struktuur.xlsx` on seesama, mida toimetamisleht teeb, ja seda võib muuta ka Excelis (juhend on faili esimesel lehel „Juhend“). Enne üleslaadimist vaata lehe „Struktuur“ ülaosas olekurida: **roheline** tähendab, et fail on korras, **punane** näitab, mitu viga on. Veerg „Kontroll“ näitab iga rea juures, mis on valesti.
 
 Excelis saab muuta ainult valgeid lahtreid. Ridu lisada, kustutada ega sortida ei saa (filtreerida saab): uus ametikoht läheb esimesele tühjale reale, kaotatud ametikoha rea sisu tühjendatakse. Lehtede kaitse ja kontrollvalemid on tehtud skriptiga `tools/loo_struktuur_xlsx.py`. Kui lehe kaitse on vaja maha võtta (nt veeru lisamiseks), käivita skript uuesti: see võtab andmed olemasolevast failist ja ehitab kaitse ja kontrollid uuesti.
 
@@ -29,3 +37,8 @@ Excelis saab muuta ainult valgeid lahtreid. Ridu lisada, kustutada ega sortida e
 Leht on avalik: lisa ainult nimi, amet ja tööaadress, mitte muid isikuandmeid.
 
 Osakonnal on lehel „Osakonnad“ kaks nime: **lühinimi** (Struktuuri lehe rippmenüüs, lukus) ja **pealkiri** (lehel nähtav). Osakonna ümbernimetamiseks muuda ainult pealkirja.
+
+## Failid
+
+- `index.html`: avalik leht. `toimeta/`: toimetamisleht. `yhine/`: mõlema ühine kujundus ja Exceli lugemine.
+- `toimeta/mall.xlsx`: tühi Exceli mall, millesse toimetamisleht andmed kirjutab. Kui muudad failis `tools/loo_struktuur_xlsx.py` tabeli ülesehitust, tee ka mall uuesti: `python3 tools/loo_struktuur_xlsx.py --mall` (lehekaitse parool tuleb keskkonnamuutujast `STRUKTUUR_PAROOL`).
