@@ -48,8 +48,6 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
 </button>
 
-<p class="toast" id="toast" role="status" aria-live="polite"></p>
-
 <script src="yhine/andmed.js"></script>
 <script>
 function setOpen(dept, open) {
@@ -111,27 +109,6 @@ function openFromHash() {
   dept.classList.add('targeted');
   dept.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   return dept;
-}
-
-let toastTimer;
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.textContent = ''; }, 3000);
-}
-
-function shareDept(event, link) {
-  event.preventDefault();
-  const id = link.getAttribute('href').slice(1);
-  history.replaceState(null, '', '#' + id);
-  const dept = openFromHash();
-  const name = dept ? dept.querySelector('.dh-title').textContent.trim() : '';
-  const url = location.href;
-  const done = () => toast('Link kopeeritud: ' + name);
-  const fail = () => toast('Link on aadressiribal: ' + name);
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail);
-  else fail();
 }
 
 window.addEventListener('hashchange', openFromHash);
@@ -202,7 +179,6 @@ function doSearch(val) {
 // Excel loetakse otse brauseris (xlsx on zip-fail XML-idega), eraldi teisendust pole vaja.
 const DATA_URL = 'andmed/struktuur.xlsx';
 const CHEVRON = '<svg class="dh-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8l4 4 4-4"/></svg>';
-const LINK_ICON = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/></svg>';
 
 function renderAll(m) {
   const abbrMap = new Map(m.abbrs.map(a => [a['lühend'], a['selgitus']]));
@@ -269,8 +245,7 @@ function renderAll(m) {
       (!head.name && head.note ? ` <span class="r-note">(${esc(head.note)})</span>` : '') : '';
     return `<div class="dept" id="${esc(d.id)}" style="--dept-color: ${esc(d.color)}">` +
       `<div class="dh-row"><h2 class="dh-h"><button type="button" class="dh" aria-expanded="false" aria-controls="${esc(d.id)}-sisu" onclick="toggleDept(this.closest('.dept'))">` +
-      `<span class="dh-dot"></span><span class="dh-text"><span class="dh-title">${esc(d.name)}</span><span class="dh-sub">${sub}</span></span>${CHEVRON}</button></h2>` +
-      `<a class="dh-link" href="#${esc(d.id)}" title="Kopeeri link osakonnale" aria-label="Kopeeri link: ${esc(d.name)}" onclick="shareDept(event, this)">${LINK_ICON}</a></div>` +
+      `<span class="dh-dot"></span><span class="dh-text"><span class="dh-title">${esc(d.name)}</span><span class="dh-sub">${sub}</span></span>${CHEVRON}</button></h2></div>` +
       `<div class="db" id="${esc(d.id)}-sisu"><div class="dc"><div class="dc-divider"></div>` +
       `<ul class="tree">${d.roots.map(p => li(p, d.key)).join('')}</ul></div></div></div>`;
   }).join('');
