@@ -4,6 +4,10 @@ Kasutus:  python3 tools/loo_struktuur_xlsx.py [sisend.xlsx] [väljund.xlsx]
 Andmed võetakse olemasolevast failist (vaikimisi andmed/struktuur.xlsx);
 vormindus, rippmenüüd, kontrollvalemid ja lehekaitse tehakse uuesti.
 Lehekaitse parool tuleb keskkonnamuutujast STRUKTUUR_PAROOL (vaikimisi ilma paroolita).
+
+Toimetamislehe mall:  python3 tools/loo_struktuur_xlsx.py --mall
+Teeb faili toimeta/mall.xlsx: sama vormindus, kaitse ja kontrollid, aga ilma andmeteta. Toimetamisleht
+kirjutab andmed selle sisse. Kui muudad siin faili ülesehitust, tee ka mall uuesti.
 """
 import os, sys
 from openpyxl import Workbook, load_workbook
@@ -13,8 +17,10 @@ from openpyxl.formatting.rule import FormulaRule
 from openpyxl.workbook.protection import WorkbookProtection
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'andmed', 'struktuur.xlsx')
-DST = sys.argv[2] if len(sys.argv) > 2 else SRC
+MALL = '--mall' in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != '--mall']
+SRC = ARGS[0] if ARGS else os.path.join(HERE, '..', 'andmed', 'struktuur.xlsx')
+DST = ARGS[1] if len(ARGS) > 1 else os.path.join(HERE, '..', 'toimeta', 'mall.xlsx') if MALL else SRC
 PAROOL = os.environ.get('STRUKTUUR_PAROOL') or None
 
 ROWS = 400          # valmis vormindatud ridu struktuuris
@@ -68,6 +74,13 @@ for d in S['osakonnad']:
             to_short[str(k).strip().lower()] = d['lühinimi']
 for row in S['struktuur']:
     row['osakond'] = to_short.get(str(row.get('osakond', '')).strip().lower(), row.get('osakond', ''))
+
+roles = list(dict.fromkeys(str(x['roll']).strip() for x in S['töökeskkond'] if str(x.get('roll', '')).strip()))
+if MALL:   # alles jäävad ainult rollide loend, rida "Juhtkond" ja seadete nimed
+    S['struktuur'], S['lühendid'], S['töökeskkond'] = [], [], []
+    S['osakonnad'] = [d for d in S['osakonnad'] if str(d.get('id', '')).lower() == 'juhtkond']
+    for d in S['seaded']:
+        d['väärtus'] = ''
 
 wb = Workbook()
 # NB! Exceli lehekaitses tähendab True "keelatud". Lubatud on ainult valgete lahtrite muutmine,
@@ -359,7 +372,6 @@ small_sheet('Lühendid', [('Lühend', 12, True), ('Selgitus', 50, True)], S['lü
     f'IF(TRIM(C{r})="","✖ Lisa selgitus",'
     f'IF(COUNTIF($B$2:$B${N1},B{r})>1,"✖ Kordub","✔"))))'))
 
-roles = list(dict.fromkeys(str(x['roll']).strip() for x in S['töökeskkond'] if str(x.get('roll', '')).strip()))
 ROLE_LIST = '{' + ','.join(f'"{x}"' for x in roles) + '}'
 wt = small_sheet('Töökeskkond', [('Roll', 28, True), ('Nimi', 26, True), ('E-post', 32, True)],
                  S['töökeskkond'], ['roll', 'nimi', 'e-post'], check=lambda r: (

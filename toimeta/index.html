@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Mamma – Struktuuri toimetamine</title>
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/CyGroteskWide-Heavy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/CyGroteskWide-Demi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../yhine/stiil.css">
+<link rel="stylesheet" href="toimeta.css">
+</head>
+<body class="editor">
+
+<header class="header">
+  <div class="header-inner">
+    <img class="header-logo" src="../yhine/logo.jpg" alt="Mamma logo">
+    <div>
+      <h1>Struktuuri toimetamine</h1>
+      <div class="subtitle">Muudatused jõuavad avalikule lehele siis, kui Tarmo on faili üles laadinud</div>
+    </div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="bar-inner">
+    <div class="tabs" role="tablist" aria-label="Mida toimetad">
+      <button type="button" class="tab" role="tab" id="tab-tree" aria-controls="view-tree" aria-selected="true" data-act="tab" data-tab="tree">Struktuur</button>
+      <button type="button" class="tab" role="tab" id="tab-extra" aria-controls="view-extra" aria-selected="false" tabindex="-1" data-act="tab" data-tab="extra">Jalus ja päis</button>
+    </div>
+    <div class="search-wrap">
+      <input type="text" class="search" id="search" aria-label="Otsi nime või ametit" aria-keyshortcuts="/" placeholder="Otsi nime või ametit…" aria-describedby="search-status" autocomplete="off">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+    <span class="search-status" id="search-status" role="status"></span>
+    <div class="bar-end">
+      <button type="button" class="tb icon" id="undo" data-act="undo" aria-label="Võta tagasi" title="Võta tagasi (Ctrl+Z)" disabled><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 5 3.5 8.5 7 12"/><path d="M4 8.5h7.5a4 4 0 0 1 0 8H9"/></svg></button>
+      <button type="button" class="tb icon" id="redo" data-act="redo" aria-label="Tee uuesti" title="Tee uuesti (Ctrl+Y)" disabled><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M13 5l3.5 3.5L13 12"/><path d="M16 8.5H8.500a4 4 0 0 0 0 8H11"/></svg></button>
+      <button type="button" class="tb" id="count" data-act="changes">Muudatusi pole</button>
+      <button type="button" class="tb primary" data-act="finish">Laadi fail alla</button>
+    </div>
+  </div>
+</div>
+
+<main class="work">
+  <div class="canvas">
+    <div id="banner"></div>
+    <section id="view-tree" role="tabpanel" aria-labelledby="tab-tree">
+      <p class="loading">Laen struktuuri…</p>
+    </section>
+    <section id="view-extra" role="tabpanel" aria-labelledby="tab-extra" hidden></section>
+    <noscript><p class="loading">Toimetamiseks luba brauseris JavaScript.</p></noscript>
+  </div>
+  <aside class="panel" id="panel" aria-label="Valitud koha andmed ja muudatused" hidden></aside>
+</main>
+
+<dialog class="finish" id="finish" aria-labelledby="finish-title"></dialog>
+<div class="ghost" id="ghost" aria-hidden="true" hidden></div>
+<div class="note" id="toast"><span id="toast-text" role="status" aria-live="polite"></span><button type="button" id="toast-undo" data-act="undo" hidden>Võta tagasi</button></div>
+<input type="file" id="file" accept=".xlsx" hidden>
+
+<script src="../yhine/andmed.js"></script>
+<script src="fail.js"></script>
+<script src="toimeta.js"></script>
+</body>
+</html>
