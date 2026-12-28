@@ -2,8 +2,7 @@
 // Selleks on vaja võtit (GitHubi fine-grained token, ainult selle repo sisu muutmise õigusega). Võti hoitakse
 // ainult selle brauseri mälus ja saadetakse ainult aadressile api.github.com.
 
-const GH_OWNER = 'TarmoKouhkna', GH_REPO = 'mamma-org_struct', GH_BRANCH = 'main', GH_PATH = 'andmed/struktuur.xlsx';
-const GH_API = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`;
+// Faili asukoht GitHubis (GH_...) on failis ../yhine/andmed.js.
 const KEY_STORE = 'mamma-avaldamise-voti';
 // Võtme loomise leht, kus nimi, aegumine (aasta) ja õigus on juba täidetud; repo tuleb seal ise valida.
 const NEW_KEY_URL = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({

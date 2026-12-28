@@ -304,9 +304,7 @@ function renderAll(m) {
 async function loadStructure() {
   const grid = document.getElementById('grid');
   try {
-    const res = await fetch(DATA_URL, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`Faili ${DATA_URL} ei leitud (HTTP ${res.status}).`);
-    renderAll(buildModel(await readWorkbook(await res.arrayBuffer())));
+    renderAll(buildModel(await readWorkbook(await fetchData(DATA_URL))));
   } catch (err) {
     const hint = location.protocol === 'file:'
       ? ' Ava leht veebiaadressilt (GitHub Pages) või kohaliku veebiserveri kaudu: otse failist avades brauser andmefaili ei loe.' : '';
