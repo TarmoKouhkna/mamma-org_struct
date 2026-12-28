@@ -12,8 +12,8 @@
   --red-glow: rgba(212, 43, 43, 0.08);
   --ink: #141218;
   --ink-2: #3A3640;
-  --ink-3: #6E6A76;
-  --ink-4: #726E7B;
+  --ink-3: #5A5662;
+  --ink-4: #66626E;
   --surface: #F7F6F9;
   --card: #FFFFFF;
   --border: #ECEAF0;
@@ -131,7 +131,7 @@ body {
   text-align: center;
   animation: fadeUp 0.5s ease both;
 }
-/* Tegevjuht: sama kaart nagu teistel, eristub ainult punase täpi ja paksema kirjaga. */
+/* Tegevjuht: sama kaart ja sama kiri nagu teistel, eristub ainult koha ja punase täpiga. */
 .top-card.ceo {
   padding: 12px 24px;
   background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-md);
@@ -139,10 +139,10 @@ body {
 }
 .top-card.ceo .tc-role {
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-family: var(--font-brand); font-weight: 800; font-size: 16px;
+  font-family: var(--font-brand); font-weight: 600; font-size: 14px;
 }
 .top-card.ceo .tc-dot { width: 10px; height: 10px; border-radius: 4px; flex-shrink: 0; background: var(--red); }
-.top-card.ceo .tc-name { font-weight: 400; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.top-card.ceo .tc-name { font-weight: 400; font-size: 16px; color: var(--ink-2); margin-top: 2px; }
 
 /* Tüvi: tegevjuhilt alla osakondade siinini; arendusjuht ripub selle küljes staabirollina. */
 .trunk {
@@ -155,15 +155,15 @@ body {
 .staff-branch { flex: 0 0 28px; border-top: 1.5px dashed var(--line); }
 .top-card.staff-card {
   display: flex; gap: 10px; align-items: flex-start; text-align: left;
-  padding: 12px 16px; max-width: 300px; min-width: 0;
+  padding: 12px 16px; max-width: 340px; min-width: 0;
   background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
   border-radius: var(--radius-sm);
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 .staff-card .tc-dot { width: 10px; height: 10px; border-radius: 4px; flex-shrink: 0; margin-top: 6px; background: var(--staff-color, #F97316); }
 .staff-card .tc-role { font-family: var(--font-brand); font-weight: 600; font-size: 14px; }
-.staff-card .tc-name { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
-.staff-card .tc-note { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.staff-card .tc-name { font-size: 16px; color: var(--ink-2); margin-top: 2px; }
+.staff-card .tc-note { font-size: 14px; color: var(--ink-3); margin-top: 2px; }
 .top-card.staff-card.match, .top-card.ceo.match { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow), var(--shadow-md); }
 
 /* Siin: horisontaalne joon üle kogu ruudustiku, silt joone peal. */
@@ -215,7 +215,7 @@ body {
 .dh-h { margin: 0; font: inherit; }
 
 .dh {
-  display: flex; align-items: center; padding: 8px 10px;
+  display: flex; align-items: center; padding: 8px 4px 8px 10px;
   border-radius: var(--radius-sm);
   cursor: pointer; user-select: none; gap: 12px;
   transition: background var(--transition);
@@ -238,7 +238,7 @@ button.dh:focus-visible {
 
 .dh-text { flex: 1; }
 .dh-title { font-family: var(--font-brand); font-weight: 600; font-size: 14px; }
-.dh-sub { font-size: 13px; color: var(--ink-3); margin-top: 2px; font-weight: 400; }
+.dh-sub { font-size: 16px; line-height: 1.35; color: var(--ink-2); margin-top: 3px; font-weight: 400; }
 
 .dh-chevron {
   width: 20px; height: 20px; flex-shrink: 0;
@@ -248,11 +248,12 @@ button.dh:focus-visible {
 .dept.open .dh-chevron { transform: rotate(180deg); }
 
 /* Suletud osakonna sisu on ka visibility: hidden, et Tab-klahv ei jõuaks nähtamatute linkideni. */
-.db { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.4s; }
-.dept.open .db { max-height: 1400px; visibility: visible; transition-delay: 0s; }
+.db { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.35s; }
+.dept.open .db { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
 
-.dc { padding: 2px 16px 16px; }
-.dc-divider { height: 1px; background: var(--border); margin-bottom: 10px; }
+.dc { min-height: 0; overflow: hidden; padding: 0 16px; }
+.dc-divider { height: 1px; background: var(--border); margin: 2px 0 10px; }
+.dc > :last-child { padding-bottom: 16px; }
 
 /* ── ROLES ── */
 .r {
@@ -264,24 +265,24 @@ button.dh:focus-visible {
 .r:hover { background: var(--surface); }
 /* Otsingu vaste: toon + täisraam + paksem kiri, et vaste ei sõltuks ainult värvist. */
 .r.match, .vol.match { background: var(--red-soft); outline: 1.5px solid var(--red); outline-offset: -1.5px; }
-.r.match .r-title, .vol.match { font-weight: 700; }
+.r.match .r-title, .vol.match { font-weight: 800; }
 .vol.match { margin: 0 2px; }
 .vol { border-radius: 4px; padding: 1px 3px; margin: 0 -3px; transition: background var(--transition); }
 
 /* ── ALLUVUSPUU ──
-   Täpp on joondatud ameti reaga (y = 17px rea ülaservast), nii et ühendusjoon
+   Täpp on joondatud ameti reaga (y = 18px rea ülaservast), nii et ühendusjoon
    kohtub alati ametinimetusega, olgu real nimi või mitte. */
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
 .tree li { --pt: 1px; position: relative; padding: var(--pt) 0; }
 .tree li:has(> ul) { --pt: 6px; }
 .tree .r { position: relative; margin: 0; align-items: flex-start; }
-.tree .r-pip { margin-top: 7px; }
-.tree .r-title { line-height: 20px; }
+.tree .r-pip { margin-top: 8px; }
+.tree .r-title { line-height: 22px; }
 .tree ul ul, .tree li > ul { margin-left: 11px; padding-left: 18px; }
 /* küünarnukk: vertikaal ülevalt kuni ametireani, siis paremale täpini */
 .tree li li::before {
   content: ''; position: absolute; left: -18px; top: 0; width: 22px;
-  height: calc(var(--pt) + 17px);
+  height: calc(var(--pt) + 18px);
   border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
   border-bottom-left-radius: 6px;
 }
@@ -292,7 +293,7 @@ button.dh:focus-visible {
 }
 /* tüvi ülemuse täpist tema alluvateni */
 .tree li:has(> ul) > .r::after {
-  content: ''; position: absolute; left: 11px; top: 23px; bottom: 0;
+  content: ''; position: absolute; left: 11px; top: 24px; bottom: 0;
   border-left: 1px solid var(--line);
 }
 
@@ -302,19 +303,19 @@ button.dh:focus-visible {
 }
 
 .r-body { flex: 1; min-width: 0; }
-.r-title { font-size: 14.5px; font-weight: 500; color: var(--ink); }
-.r-name { font-size: 13.5px; color: var(--ink-3); font-weight: 400; margin-top: 1px; }
-.r-count { font-weight: 400; color: var(--ink-4); }
-.r-note { font-size: 12px; color: var(--ink-4); font-style: italic; }
+.r-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+.r-name { font-size: 16px; line-height: 1.35; color: var(--ink-2); font-weight: 400; }
+.r-count { font-weight: 400; color: var(--ink-3); }
+.r-note { font-size: 14px; font-weight: 400; color: var(--ink-3); font-style: italic; }
 
-.r-service .r-title { color: var(--ink-4); }
+.r-service .r-title { color: var(--ink-3); }
 .r-service .r-pip { opacity: 0.25; }
 
 /* ── FOOTER ── */
 .footer {
   margin-top: 28px; padding: 16px 18px;
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-  font-size: 13px; color: var(--ink-3); line-height: 1.8;
+  font-size: 15px; color: var(--ink-2); line-height: 1.7;
   display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px 32px;
   transition: border-color var(--transition), box-shadow var(--transition);
 }
@@ -378,11 +379,11 @@ abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cur
 @media print {
   .print-fab, .toolbar, .dh-chevron, .data-errors { display: none !important; }
   abbr[title], a.mail { text-decoration: none; }
-  .db { max-height: none !important; visibility: visible !important; }
+  .db { grid-template-rows: 1fr !important; visibility: visible !important; }
   .dept { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
   .dept.hl, .dept.targeted, .footer.hl { border-color: #ddd; box-shadow: none; }
   .r.match, .vol.match { background: none; outline: none; }
-  .r.match .r-title { font-weight: 500; }
+  .r.match .r-title { font-weight: 600; }
   .vol.match { font-weight: inherit; }
   .header { background: white; color: var(--ink); }
   .header h1 { color: var(--ink); }
