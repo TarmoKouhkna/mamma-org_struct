@@ -33,14 +33,15 @@
 .canvas { min-width: 0; }
 .editor .grid { grid-template-columns: repeat(auto-fill, minmax(318px, 1fr)); }
 .editor .top-card, .editor .dept { animation: none; }
-.editor .db { max-height: none; overflow: visible; }
+.editor .db { display: block; }
+.editor .dc { overflow: visible; }
 .editor .dept { overflow: visible; }
 .editor .dept:hover { box-shadow: var(--shadow-sm); }
 .editor .top-card { padding: 4px; min-width: 210px; }
 .editor .top-card .r { padding: 7px 8px; }
 .editor .top-card.ceo { box-shadow: var(--shadow-md); }
 .editor .top-card.staff-card { padding: 4px; max-width: 320px; }
-.editor .top-card .r-pip { width: 10px; height: 10px; border-radius: 4px; opacity: 1; margin-top: 6px; background: var(--dot); }
+.editor .top-card .r-pip { width: 10px; height: 10px; border-radius: 4px; opacity: 1; margin-top: 5px; background: var(--dot); }
 .staff-hint { font-size: 13px; color: var(--ink-4); padding: 8px 10px; }
 .staff.over { outline: 2px solid var(--red); outline-offset: 6px; border-radius: 6px; }
 
@@ -51,7 +52,7 @@
 .e-row .missing { color: #A31D1D; font-style: italic; }
 .e-row.sel, .e-row.sel:hover { background: #ECEAF2; outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
 .e-row.bad { background: var(--red-soft); }
-.e-tag { flex-shrink: 0; font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.e-tag { flex-shrink: 0; font-size: 13px; line-height: 22px; color: var(--ink-3); }
 .e-tools { display: flex; flex-shrink: 0; align-items: center; margin: -4px -4px -4px 0; }
 .e-add, .e-grip { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: none; color: var(--ink-4); }
 .e-add { cursor: pointer; }
@@ -83,7 +84,7 @@
 /* ── OSAKONNAD ── */
 .editor .dept.sel { border-color: var(--ink); }
 .editor .dept.bad { border-color: var(--red); }
-.empty { padding: 4px 8px 6px; font-size: 14px; color: var(--ink-3); line-height: 1.45; }
+.empty { padding: 4px 8px 6px; font-size: 15px; color: var(--ink-3); line-height: 1.45; }
 .empty .tb { margin-top: 10px; }
 .reports { display: block; font-size: 12.5px; color: var(--ink-4); }
 .add-dept { min-height: 58px; border: 1.5px dashed var(--line); border-radius: var(--radius); background: none; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink-2); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: border-color var(--transition), background var(--transition); }
