@@ -6,12 +6,19 @@ Organisatsiooni struktuuri leht ehitatakse failist **`struktuur.xlsx`**. Koodi m
 
 Kõige lihtsam on teha muudatused toimetamislehel: <https://tarmokouhkna.github.io/mamma-org_struct/toimeta/>
 
-1. Kolleeg avab toimetamislehe, muudab ja lohistab inimesi ning vajutab **Laadi fail alla**. Ta saadab faili Tarmole. Leht ise midagi ei avalda.
+1. Kolleeg avab toimetamislehe, muudab ja lohistab inimesi ning vajutab **Laadi fail alla**. Ta saadab faili Tarmole. Tema brauserist midagi avalikule lehele ei jõua.
 2. Tarmo avab saadud faili samal lehel („Ava fail, mille keegi sulle saatis“). Muudatuste loend näitab, mille poolest see avalikust lehest erineb, ja leht hoiatab, kui fail on tehtud vanema versiooni põhjal.
-3. Tarmo avab GitHubis selle kausta, valib **Add file → Upload files**, lohistab faili sisse (nimi peab olema täpselt `struktuur.xlsx`, mitte nt `struktuur (1).xlsx`) ja vajutab **Commit changes**.
-4. Leht uueneb mõne minuti pärast. Kui vana seis jääb ette, värskenda lehte.
+3. Tarmo vajutab **Avalda**. Leht uueneb mõne minuti pärast. Oma muudatusi tehes saab Tarmo samamoodi kohe avaldada.
 
-Korraga peaks muutma üks inimene: kui kaks inimest teevad oma faili sama versiooni põhjal, võtab teisena üles laaditud fail esimese muudatused tagasi.
+Kui avalik seis on vahepeal muutunud, siis „Avalda“ midagi üle ei kirjuta, vaid näitab uut võrdlust.
+
+### Avaldamise võti
+
+Nupp „Avalda“ on ainult selles brauseris, kuhu on sisestatud GitHubi võti (toimetamislehel „Seadista avaldamine“, seal on ka sammud). Võti lubab muuta ainult selle repo sisu, kehtib aasta ja seda saab igal ajal tühistada: <https://github.com/settings/personal-access-tokens>. Võti jääb brauseri mällu, seega ära sisesta seda ühises arvutis.
+
+### Ilma võtmeta
+
+Ava GitHubis see kaust, vali **Add file → Upload files**, lohista fail sisse (nimi peab olema täpselt `struktuur.xlsx`, mitte nt `struktuur (1).xlsx`) ja vajuta **Commit changes**.
 
 ## Kui muudad otse Excelis
 

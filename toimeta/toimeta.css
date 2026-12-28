@@ -118,6 +118,8 @@ input[type="color"].in { width: 64px; padding: 4px; cursor: pointer; }
 .ask .tb { width: 100%; margin-top: 6px; }
 .link { border: 0; background: none; padding: 2px; border-radius: 4px; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .link:hover { text-decoration-color: currentColor; }
+.unsent { padding: 10px 12px; border-radius: 8px; background: #FFF6E3; }
+.panel .unsent + h3 { margin-top: 16px; }
 .list { list-style: none; margin: 0 -8px; }
 .goto { display: flex; gap: 9px; width: 100%; border: 0; background: none; padding: 7px 8px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--ink); text-align: left; overflow-wrap: anywhere; }
 button.goto { cursor: pointer; }
@@ -160,6 +162,8 @@ button.goto:hover { background: var(--surface); }
 .finish ol { margin: 12px 0 0 20px; }
 .finish ol li { margin-top: 6px; }
 .finish .field { max-width: 200px; margin-top: 16px; }
+.finish .field.key { max-width: none; }
+.finish .link { font-weight: 600; }
 .finish .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .finish a.tb { text-decoration: none; display: inline-flex; align-items: center; }
 
