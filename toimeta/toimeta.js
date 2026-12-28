@@ -25,6 +25,7 @@ let state = null;                      // toimetatav seis
 let selected = null;                   // { type: 'person' | 'dept', id }
 let tab = 'tree', asking = null;       // asking: eemaldamise küsimus paneelis
 let undoStack = [], redoStack = [], lastKey = null, newCount = 0;
+let publishing = false;                 // avaldamine käib: nuppe ei saa topelt vajutada
 let banner = null, savedDraft = null, report = { changes: [], tags: new Map(), errors: [], warnings: [] };
 
 // ── Muutmine ja tagasivõtmine ──
@@ -274,13 +275,15 @@ function changesPanel() {
     '<button type="button" class="tb icon close only-narrow" data-act="close" aria-label="Sulge">' + ICON.close + '</button></div>' +
     (errors.length ? `<h3 style="margin-top:0">Vajab parandamist</h3><ul class="list errors">${list(errors, 'alert')}</ul>` : '') +
     (warnings.length ? `<h3${errors.length ? '' : ' style="margin-top:0"'}>Vaata üle</h3><ul class="list">${list(warnings, 'alert')}</ul>` : '') +
-    (changes.length ? `${errors.length || warnings.length ? '<h3>Võrreldes avaliku lehega</h3>' : '<p>Võrreldes avaliku lehega:</p>'}<ul class="list">${list(changes)}</ul>`
+    (changes.length ? `<p class="unsent">Need muudatused on praegu ainult selles brauseris. ${canPublish() ? 'Avalikule lehele jõuavad need nupuga „Avalda“.' : 'Avalikule lehele jõuavad need siis, kui laadid faili alla ja Tarmo selle avaldab.'}</p>` +
+      `<h3>Võrreldes avaliku lehega</h3><ul class="list">${list(changes)}</ul>`
       : '<ul class="how"><li><b>Muuda:</b> klõpsa inimesel või osakonnal ja paranda andmed siin paneelis.</li>' +
         '<li><b>Paiguta ümber:</b> lohista inimene teise juhi peale. Tema alluvad tulevad kaasa. Kahe rea vahele lohistades muudad järjekorda.</li>' +
         '<li><b>Lisa:</b> vii hiir juhi reale ja vajuta plussi või vali juht ja „Lisa alluv“.</li>' +
-        '<li><b>Lõpeta:</b> „Laadi fail alla“ ja saada fail Tarmole.</li></ul>') +
+        (canPublish() ? '<li><b>Lõpeta:</b> „Avalda“ paneb muudatused avalikule lehele.</li></ul>' : '<li><b>Lõpeta:</b> „Laadi fail alla“ ja saada fail Tarmole.</li></ul>')) +
     '<div class="more"><button type="button" class="link" data-act="open-file">Ava fail, mille keegi sulle saatis</button>' +
-    (changes.length || errors.length ? '<button type="button" class="link" data-act="reset">Loobu kõigist muudatustest</button>' : '') + '</div>';
+    (changes.length || errors.length ? '<button type="button" class="link" data-act="reset">Loobu kõigist muudatustest</button>' : '') +
+    `<button type="button" class="link" data-act="key-setup">${canPublish() ? 'Avaldamise võti' : 'Seadista avaldamine (ainult Tarmole)'}</button></div>`;
 }
 
 // Väljade juures olevad teated uuenevad tippimise ajal, väljad ise jäävad puutumata.
@@ -373,6 +376,10 @@ const ACTIONS = {
   finish: () => openFinish(),
   download: el => download(el),
   'finish-close': () => $('finish').close(),
+  publish: el => publish(el),
+  'key-setup': () => openKeySetup(),
+  'key-save': el => saveKey(el),
+  'key-clear': () => { publishKey.clear(); $('finish').close(); showMode(); renderPanel(); toast('Võti on sellest brauserist eemaldatud'); },
   'copy-changes': () => navigator.clipboard.writeText(changesText()).then(() => { $('copied').textContent = 'Kopeeritud'; }, () => { $('copied').textContent = 'Kopeerimine ei õnnestunud'; }),
   'add-contact': el => { change(s => s.contacts.push({ role: el.dataset.role, name: '', email: '' })); renderExtra(); $('view-extra').querySelector(`[data-contact="${state.contacts.length - 1}"]`).focus(); },
   'remove-contact': el => { const c = state.contacts[el.dataset.i]; change(s => s.contacts.splice(+el.dataset.i, 1)); renderExtra(); toast(`Eemaldatud: ${c.name || c.role}`, true); },
@@ -610,19 +617,26 @@ function openFinish() {
   $('finish').innerHTML = `<h2 id="finish-title">Kontrolli muudatused üle</h2><div class="scroll" tabindex="0" role="group" aria-label="Muudatused"><ul>${report.changes.map(c => `<li>${esc(c.text)}</li>`).join('')}</ul></div>` +
     (report.warnings.length ? `<p><b>Vaata üle:</b> ${report.warnings.map(w => esc(w.msg)).join(' ')}</p>` : '') +
     `<label class="field"><span>Andmete seis lehe päises</span><input class="in" id="asof" value="${esc(asOf)}" autocomplete="off"></label><p class="hint bad" id="finish-error" role="alert"></p>` +
-    '<div class="row"><button type="button" class="tb primary" data-act="download">Laadi alla</button><button type="button" class="tb" data-act="finish-close">Tagasi toimetama</button></div>';
+    '<div class="row">' + (canPublish() ? '<button type="button" class="tb primary" data-act="publish">Avalda</button><button type="button" class="tb" data-act="download">Laadi fail alla</button>'
+      : '<button type="button" class="tb primary" data-act="download">Laadi alla</button>') + '<button type="button" class="tb" data-act="finish-close">Tagasi toimetama</button></div>';
   $('finish').showModal();
 }
 
-async function download(btn) {
-  const asOf = $('asof').value.trim(), out = $('finish-error');
+// Valmis fail (juba tagasi loetud ja kontrollitud). Andmete seis võetakse dialoogi väljalt.
+async function makeFile() {
+  const asOf = $('asof').value.trim();
   if (asOf !== state.settings.asOf) { change(s => { s.settings.asOf = asOf; }); renderExtra(); }
+  if (!('CompressionStream' in window)) throw new Error('see brauser on liiga vana. Proovi uuema Edge’i või Chrome’iga');
+  const res = await fetch(TEMPLATE_URL, { cache: 'no-cache' });
+  if (!res.ok) throw new Error('faili malli ei saanud kätte. Kontrolli internetiühendust');
+  return buildWorkbook(state, await res.arrayBuffer(), baseHash);
+}
+
+async function download(btn) {
+  const out = $('finish-error'), label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Teen faili…'; out.textContent = '';
   try {
-    if (!('CompressionStream' in window)) throw new Error('see brauser on liiga vana. Proovi uuema Edge’i või Chrome’iga');
-    const res = await fetch(TEMPLATE_URL, { cache: 'no-cache' });
-    if (!res.ok) throw new Error('faili malli ei saanud kätte. Kontrolli internetiühendust');
-    const blob = await buildWorkbook(state, await res.arrayBuffer(), baseHash);
+    const blob = await makeFile();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'struktuur.xlsx';
     document.body.append(a); a.click(); a.remove();
@@ -630,8 +644,98 @@ async function download(btn) {
     finishDone();
   } catch (err) {
     console.error(err);
-    btn.disabled = false; btn.textContent = 'Laadi alla';
+    btn.disabled = false; btn.textContent = label;
     out.textContent = `Faili ei õnnestunud teha: ${err instanceof TypeError ? 'ühendus katkes' : err.message}. Sinu muudatused on alles.`;
+  }
+}
+
+// ── Otse avaldamine (kui selles brauseris on avaldamise võti) ──
+const canPublish = () => !!publishKey.get();
+function showMode() {
+  $('finish-btn').textContent = canPublish() ? 'Avalda' : 'Laadi fail alla';
+  $('subtitle').textContent = canPublish() ? 'Muudatused jõuavad avalikule lehele nupuga „Avalda“' : 'Muudatused jõuavad avalikule lehele siis, kui Tarmo on need avaldanud';
+}
+
+async function publish(btn) {
+  if (publishing) return;
+  publishing = true;
+  const out = $('finish-error'), buttons = [...$('finish').querySelectorAll('button, input')];
+  buttons.forEach(b => { b.disabled = true; }); btn.textContent = 'Avaldan…'; out.textContent = '';
+  try {
+    // Kas põhiharus on ikka see seis, millega siin võrreldakse? Kui ei, siis enne uus võrdlus, et kellegi töö kaotsi ei läheks.
+    const now = await publishedFile(), fresh = importState(await readWorkbook(now.buf)).state;
+    if (stateHash(fresh) !== baseHash) { rebase(fresh); return; }
+    const blob = await makeFile();
+    const list = report.changes.map(c => c.text);
+    await publishFile(blob, now.sha, `Struktuur: ${list.length === 1 ? list[0].slice(0, 90) : list.length + ' muudatust'}\n\n${changesText()}`);
+    base = JSON.parse(JSON.stringify(state)); baseHash = stateHash(base);
+    banner = null; savedDraft = null; renderBanner(); refresh(); renderPanel();
+    publishDone(list.length);
+  } catch (err) {
+    console.error(err);
+    if (err.kind === 'changed') {
+      try { rebase(importState(await readWorkbook((await publishedFile()).buf)).state); return; } catch (e) { console.error(e); }
+    }
+    buttons.forEach(b => { b.disabled = false; }); btn.textContent = 'Avalda';
+    out.textContent = `Avaldamine ei õnnestunud. ${err instanceof TypeError ? 'Ühendus katkes.' : err.message.replace(/([^.!?])$/, '$1.')} Sinu muudatused on alles.`;
+    if (err.kind === 'key' || err.kind === 'rights') out.insertAdjacentHTML('beforeend', ' <button type="button" class="link" data-act="key-setup">Vaheta võti</button>');
+  } finally { publishing = false; }
+}
+
+// Avalik seis on vahepeal muutunud: võrdle edaspidi uuega ja lase loend uuesti üle vaadata.
+function rebase(fresh) {
+  base = fresh; baseHash = stateHash(base);
+  $('finish').close();
+  banner = { warn: true, html: '<b>Midagi ei avaldatud: avalik seis on vahepeal muutunud.</b> Muudatuste loend on nüüd võrdluses uue seisuga. Kui seal on midagi, mida sina ei teinud, siis võtaks avaldamine kellegi teise muudatuse tagasi. Paranda see enne ära.' };
+  renderBanner(); refresh(); ACTIONS.changes(); scrollTo(0, 0);
+}
+
+function publishDone(n) {
+  $('finish').innerHTML = `<h2 id="finish-title">${n === 1 ? 'Muudatus on avaldatud' : 'Muudatused on avaldatud'}</h2>` +
+    '<p id="live" role="status">Avalik leht uueneb paari minuti jooksul. Võid selle akna sulgeda, midagi rohkem teha pole vaja.</p>' +
+    '<div class="row"><a class="tb primary" href="../" target="_blank" rel="noopener">Ava avalik leht</a><button type="button" class="tb" data-act="finish-close">Sulge</button></div>';
+  watchPublic(baseHash);
+}
+// Oota, kuni avalik leht näitab avaldatud seisu, ja anna siis teada.
+async function watchPublic(hash) {
+  for (let i = 0; i < 40 && hash === baseHash; i++) {
+    await new Promise(r => setTimeout(r, 8000));
+    try {
+      const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok || stateHash(importState(await readWorkbook(await res.arrayBuffer())).state) !== hash) continue;
+      const live = $('live');
+      if ($('finish').open && live) live.textContent = 'Valmis: muudatused on avalikul lehel näha.'; else toast('Muudatused on avalikul lehel näha');
+      return;
+    } catch (e) { /* proovi järgmisel korral uuesti */ }
+  }
+}
+
+function openKeySetup() {
+  const has = canPublish(), d = $('finish');
+  d.innerHTML = '<h2 id="finish-title">Avaldamise võti</h2>' +
+    (has ? '<p>Selles brauseris on võti olemas ja nupp „Avalda“ paneb muudatused otse avalikule lehele. Uue võtmega saab vana asendada, kui see on aegunud.</p>'
+      : '<p>Võtmega saad muudatused avaldada otse siit, faili alla ja üles laadimata. Selle teeb repo omanik ühe korra oma GitHubi kontol.</p>') +
+    `<ol><li><a class="link" href="${esc(NEW_KEY_URL)}" target="_blank" rel="noopener">Ava GitHubis võtme loomise leht</a>. Nimi, aegumine ja õigus on seal juba täidetud.</li>` +
+    `<li>Vali <b>Only select repositories</b> ja sealt <b>${esc(GH_REPO)}</b>.</li>` +
+    '<li>Kontrolli, et õiguste all oleks <b>Contents: Read and write</b>, ja vajuta <b>Generate token</b>.</li><li>Kopeeri võti ja kleebi siia.</li></ol>' +
+    '<label class="field key"><span>Võti</span><input class="in" type="password" id="key" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><p class="hint bad" id="finish-error" role="alert"></p>' +
+    '<p class="hint">Võti jääb ainult sellesse brauserisse. Ära sisesta seda ühises arvutis ega saada kellelegi.</p>' +
+    '<div class="row"><button type="button" class="tb primary" data-act="key-save">Salvesta võti</button>' +
+    (has ? '<button type="button" class="tb danger" data-act="key-clear">Eemalda võti</button>' : '') + '<button type="button" class="tb" data-act="finish-close">Sulge</button></div>';
+  if (!d.open) d.showModal();
+}
+async function saveKey(btn) {
+  const key = $('key').value.trim(), out = $('finish-error');
+  if (!/^(github_pat_|ghp_)\w{20,}$/.test(key)) { out.textContent = 'See ei ole GitHubi võti. Võti algab tähtedega github_pat_ ja on pikk.'; $('key').focus(); return; }
+  btn.disabled = true; btn.textContent = 'Kontrollin…'; out.textContent = '';
+  try {
+    await checkKey(key);
+    publishKey.set(key);
+    $('finish').close(); showMode(); renderPanel();
+    toast('Võti töötab: nüüd saad muudatused siit otse avaldada');
+  } catch (err) {
+    btn.disabled = false; btn.textContent = 'Salvesta võti';
+    out.textContent = err instanceof GitHubError ? err.message : 'Võtit ei saanud selles brauseris salvestada.';
   }
 }
 
@@ -641,7 +745,7 @@ function finishDone() {
   if (encodeURIComponent(body).length > 1700) body = `Tere!\n\nLisan uue struktuuri faili (struktuur.xlsx). Muudatusi on ${report.changes.length}; nende loendit näeb, kui faili toimetamislehel avada.`;
   const href = `mailto:${mail}?subject=${encodeURIComponent('Struktuuri muudatused')}&body=${encodeURIComponent(body)}`;
   $('finish').innerHTML = '<h2 id="finish-title">Fail on alla laaditud</h2>' +
-    `<ol><li>Saada fail <b>struktuur.xlsx</b> Tarmole. Leiad selle oma allalaadimiste kaustast.</li><li>Tarmo laadib selle üles ja mõne minuti pärast on muudatused avalikul lehel.</li></ol>` +
+    `<ol><li>Saada fail <b>struktuur.xlsx</b> Tarmole. Leiad selle oma allalaadimiste kaustast.</li><li>Tarmo avaldab selle ja mõne minuti pärast on muudatused avalikul lehel.</li></ol>` +
     '<p>Kiri avaneb valmis tekstiga, aga fail tuleb kirjale ise lisada.</p>' +
     `<div class="row"><a class="tb primary" href="${esc(href)}">Kirjuta Tarmole</a><button type="button" class="tb" data-act="copy-changes">Kopeeri muudatuste loend</button><button type="button" class="tb" data-act="finish-close">Sulge</button></div>` +
     '<p class="hint" id="copied" role="status"></p>';
@@ -667,12 +771,22 @@ $('file').addEventListener('change', async e => {
   }
 });
 
+// Võtmega võetakse seis otse põhiharust, sest pärast avaldamist jõuab see avalikule lehele alles mõne minuti pärast.
+let keyProblem = '';
+async function publicState() {
+  if (canPublish()) {
+    try { return (await publishedFile()).buf; } catch (err) { if (err.kind === 'key') keyProblem = err.message; }
+  }
+  const res = await fetch(DATA_URL, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`andmefaili ei leitud (HTTP ${res.status}).`);
+  return res.arrayBuffer();
+}
+
 (async function init() {
   const view = $('view-tree');
   try {
-    const res = await fetch(DATA_URL, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`andmefaili ei leitud (HTTP ${res.status}).`);
-    const got = importState(await readWorkbook(await res.arrayBuffer()));
+    showMode();
+    const got = importState(await readWorkbook(await publicState()));
     base = got.state; baseHash = stateHash(base);
     state = JSON.parse(JSON.stringify(base));
     const draft = loadDraft();
@@ -688,6 +802,7 @@ $('file').addEventListener('change', async e => {
       }
     }
     if (got.notes.length && !banner) banner = { warn: true, html: `<b>Avalikus failis oli vigu, need on siin parandatud:</b><ul>${got.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` };
+    if (keyProblem && !banner) banner = { warn: true, html: `<b>Avaldamise võti vajab uuendamist.</b> ${esc(keyProblem)}`, buttons: '<button type="button" class="tb" data-act="key-setup">Vaheta võti</button>' };
     renderBanner(); refresh(); renderPanel(); renderExtra();
   } catch (err) {
     console.error(err);
