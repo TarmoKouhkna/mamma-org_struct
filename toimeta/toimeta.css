@@ -36,7 +36,7 @@
 .editor .db { display: block; }
 .editor .dc { overflow: visible; }
 .editor .dept { overflow: visible; }
-.editor .dept:hover { box-shadow: var(--shadow-sm); }
+.editor .dept:hover { box-shadow: var(--dept-shadow); }
 .editor .top-card { padding: 4px; min-width: 210px; }
 .editor .top-card .r { padding: 7px 8px; }
 .editor .top-card.ceo { box-shadow: var(--shadow-md); }
@@ -77,7 +77,7 @@
 .drop-line { position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--red); pointer-events: none; z-index: 2; }
 .drop-line.before { top: -2px; }
 .drop-line.after { bottom: -2px; }
-.dept.over { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); }
+.editor .dept.over { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); }
 .ghost { position: fixed; z-index: 30; left: 0; top: 0; max-width: 300px; padding: 9px 13px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.35; box-shadow: var(--shadow-lg); pointer-events: none; }
 .ghost small { display: block; margin-top: 2px; font-size: 13px; color: rgba(255,255,255,0.75); }
 
