@@ -36,7 +36,7 @@
 .editor .db { display: block; }
 .editor .dc { overflow: visible; }
 .editor .dept { overflow: visible; }
-.editor .dept:hover { box-shadow: var(--shadow-sm); }
+.editor .dept:hover { box-shadow: var(--dept-shadow); }
 .editor .top-card { padding: 4px; min-width: 210px; }
 .editor .top-card .r { padding: 7px 8px; }
 .editor .top-card.ceo { box-shadow: var(--shadow-md); }
