@@ -40,7 +40,8 @@
   <div class="top-cards" id="top-cards"></div>
   <div class="grid" id="grid" aria-busy="true"><p class="loading">Laen struktuuri…</p></div>
   <noscript><p class="loading">Struktuuri nägemiseks luba brauseris JavaScript.</p></noscript>
-  <footer class="footer" id="footer" hidden></footer>
+  <section class="footer" id="contacts" aria-label="Töökeskkonna kontaktid ja esmaabiandjad" hidden></section>
+  <footer class="abbrs" id="abbrs" hidden></footer>
 
 </main>
 
@@ -79,7 +80,8 @@ function textOf(el) {
 }
 
 function groupName(el) {
-  if (el.closest('.footer')) return 'Töökeskkonna kontaktid';
+  const card = el.closest('.footer > div');
+  if (card) return card.querySelector('.footer-title').textContent;
   if (el.closest('.staff-card')) return 'Arendusjuht';
   if (el.closest('.top-card')) return 'Tegevjuht';
   const dept = el.closest('.dept');
@@ -250,20 +252,21 @@ function renderAll(m) {
       `<ul class="tree">${d.roots.map(p => li(p, d.key)).join('')}</ul></div></div></div>`;
   }).join('');
 
-  // Jalus
-  const footer = document.getElementById('footer');
-  let f = '';
-  if (m.contacts.length) {
-    f += '<div><h2 class="footer-title">Töökeskkonna kontaktid</h2>' + m.contacts.map(g =>
-      `${esc(g.role)}: ` + g.people.map(p => `<span class="vol" data-s="${esc(g.role.toLowerCase())}">${mail(p.name, p.email)}</span>`).join(', ')
-    ).join('<br>') + '</div>';
-  }
-  if (m.abbrs.length) {
-    f += '<div><h2 class="footer-title">Lühendid</h2><dl class="abbr-list">' +
-      m.abbrs.map(a => `<div><dt>${esc(a['lühend'])}</dt><dd>${esc(a['selgitus'])}</dd></div>`).join('') + '</dl></div>';
-  }
-  footer.innerHTML = f;
-  footer.hidden = !f;
+  // Kontaktide kaart: esmaabiandjad omaette tulbas, ülejäänud rollid koos esimeses.
+  const people = g => g.people.map(p => `<span class="vol" data-s="${esc(g.role.toLowerCase())}">${mail(p.name, p.email)}</span>`).join(', ');
+  const isAid = g => g.role.toLowerCase() === 'esmaabiandjad';
+  const aid = m.contacts.filter(isAid), other = m.contacts.filter(g => !isAid(g));
+  const card = document.getElementById('contacts');
+  card.innerHTML =
+    (other.length ? '<div><h2 class="footer-title">Töökeskkonna kontaktid</h2>' + other.map(g => `<p>${esc(g.role)}: ${people(g)}</p>`).join('') + '</div>' : '') +
+    aid.map(g => `<div><h2 class="footer-title">${esc(g.role)}</h2><p>${people(g)}</p></div>`).join('');
+  card.hidden = !m.contacts.length;
+
+  // Lühendid: lehe lõpus joone all, väikses kirjas
+  const abbrs = document.getElementById('abbrs');
+  abbrs.innerHTML = m.abbrs.length ? '<dl aria-label="Lühendid">' +
+    m.abbrs.map(a => `<div><dt>${esc(a['lühend'])}</dt><dd>${esc(a['selgitus'])}</dd></div>`).join('') + '</dl>' : '';
+  abbrs.hidden = !m.abbrs.length;
 
   // Andmevead nähtavaks, et keegi neid märkaks ja parandaks.
   const box = document.getElementById('data-errors');
