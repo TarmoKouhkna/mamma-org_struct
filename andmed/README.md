@@ -48,4 +48,5 @@ Osakonnal on lehel „Osakonnad“ kaks nime: **lühinimi** (Struktuuri lehe rip
 ## Failid
 
 - `index.html`: avalik leht. `toimeta/`: toimetamisleht. `yhine/`: mõlema ühine kujundus ja Exceli lugemine.
+- Pärast CSS- või JS-faili muutmist käivita `python3 tools/versioonid.py`: see annab muudetud failidele lehtedel uue aadressi, et brauserid ei kasutaks vana koopiat.
 - `toimeta/mall.xlsx`: tühi Exceli mall, millesse toimetamisleht andmed kirjutab. Kui muudad failis `tools/loo_struktuur_xlsx.py` tabeli ülesehitust, tee ka mall uuesti: `python3 tools/loo_struktuur_xlsx.py --mall` (lehekaitse parool tuleb keskkonnamuutujast `STRUKTUUR_PAROOL`).
